@@ -10,21 +10,32 @@ an error until independently verified.
 
 ## Status
 - [x] Milestone 1: Van der Pol limit cycle via Poincare return map
+  (fixed-point + variational-equation multiplier + tolerance sweep; 4 pytest pass)
 - [ ] Milestone 2: Lienard systems / Hopf bifurcation, small-amplitude cycles
-- [ ] Milestone 3: Lyapunov (focus) quantities for quadratic systems (sympy)
+- [x] Milestone 3: Lyapunov (focus) quantities for quadratic systems (sympy)
+  (sigma4/sigma6/sigma8 computed; order/vanishing verified numerically on 3 param sets;
+   4 pytest pass)
 - [ ] Milestone 4: reproduce a known 4-limit-cycle quadratic example
+  (Shi Songling / Chen-Wang). Exact parameters located and encoded
+  (src/milestone4_shi.py, notes/milestone4-notes.md). Double-precision return map
+  cannot reach Shi's 1e-250 regime (3 small cycles ~1e-64 radius); Yu & Zeng's
+  simulatable values reproduce only 1 cycle, not 3. Rigorous verification exists
+  via interval arithmetic (Galias & Tucker 2022). NOT claimed as 4 verified cycles.
 - [ ] Milestone 5: reproduce a known cubic example with many cycles
 
 ## Run
     pip install -r requirements.txt
-    python src/van_der_pol_return_map.py
+    python src/van_der_pol_return_map.py      # Milestone 1
+    python src/milestone3_verify.py           # Milestone 3 numeric check
+    python src/milestone4_shi.py              # Milestone 4 (single resolved cycle)
+    python -m pytest tests/                   # all tests (8 pass)
 
-Outputs go to `results/`.
+Outputs go to `results/`. Literature notes in `notes/`.
 
 ## Milestone 1 results (mu = 1)
 - Fixed point of return map on section {y=0, x>0}: r* = 2.008619860875
 - Period: T = 6.663286859323
-- Floquet multiplier P'(r*) ~ 8.6e-4 (stable)
+- Floquet multiplier P'(r*) ~ 8.6e-4 (stable, variational equation)
 - Matches the commonly cited period ~6.6633 and the small-mu averaging
   prediction (amplitude ~ 2, multiplier ~ exp(-2 pi mu)).
 

@@ -27,3 +27,32 @@ Each claim is tagged KNOWN / COMPUTED / CONJECTURE / UNVERIFIED.
   P(r*) == r*, and stability across the mu sweep. 4 passed.
 - NOT CLAIMED: uniqueness of the cycle. That follows from Lienard's theorem
   (KNOWN), not from this numerical experiment.
+
+## Milestone 4 (Shi Songling 4-cycle quadratic system)
+- KNOWN: H(2) >= 4, shown independently by Shi Songling (1980, Scientia Sinica 23,
+  153-158) and Chen Lan-Sun & Wang Ming-Shu (1979, Acta Math. Sinica). Whether
+  H(2) == 4 is OPEN.
+- KNOWN: Shi's system
+      x' = lambda x - y - 10 x^2 + (5+delta) x y + y^2
+      y' = x + x^2 + (-25 + 8 epsilon - 9 delta) x y
+  with lambda=-1e-250, epsilon=-1e-52, delta=-1e-13 (hierarchy
+  0<-lambda<<-epsilon<<-delta) has 3 small cycles around (0,0) + 1 big cycle
+  around (0,1).
+- KNOWN: Galias & Tucker (2022, Applied Mathematics and Computation 415, 126691)
+  proved the Songling/Shi system has EXACTLY four limit cycles via interval
+  arithmetic.
+- COMPUTED: system S encoded in src/milestone4_shi.py; return map on {y=0,x>0},
+  DOP853 rtol=1e-12 atol=1e-14.
+- COMPUTED: with Shi's actual parameters the 3 small cycles have radii far below
+  double precision (~1e-64 or smaller) — unreachable by a standard return map.
+- COMPUTED: with Yu & Zeng (2020) simulatable values
+  (lambda=-1/108, epsilon=-1/1000, delta=-1/10), exactly ONE return-map cycle
+  resolves: r* = 0.085369653820, P(r*)-r* = +6.9e-17, T = 5.67519321. The three
+  small cycles (~0.0036, 0.0064, 0.0708) predicted by Yu & Zeng's normal form are
+  NOT reproduced (those values violate the required parameter hierarchy).
+- UNVERIFIED: the claim that lambda=-1/108, epsilon=-1/1000, delta=-1/10 yields
+  4 cycles — the computation contradicts the normal-form prediction of 3 small
+  cycles; do not treat these values as a verified 4-cycle example.
+- NOT CLAIMED: 4 numerically verified cycles. H(2)==4 remains open. Full
+  verification requires interval arithmetic (see Galias & Tucker 2022) or a
+  different simulatable published example.
