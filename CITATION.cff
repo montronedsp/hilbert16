@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+title: "Hilbert16 — Computational Mathematics and AI-Assisted Research on Hilbert's Sixteenth Problem"
+abstract: >
+  Hilbert16 is an independent computational mathematics research initiative
+  investigating the second part of Hilbert's Sixteenth Problem — the question
+  of whether a uniform bound exists on the number of limit cycles of planar
+  polynomial vector fields of a given degree. The project combines
+  human-directed inquiry, AI-assisted reasoning, symbolic computation, numerical
+  experimentation, and rigorous mathematical verification. It explores whether
+  modern computational methods and AI-assisted reasoning can contribute
+  verifiable partial results to this enduring open problem, while treating
+  AI-generated reasoning as a research hypothesis rather than mathematical
+  authority. All claims are evaluated through reproducible computation,
+  primary-source verification, and independent scrutiny.
+authors:
+  - given-names: Andrea
+    family-names: Montrone
+repository-code: "https://github.com/montronedsp/hilbert16"
+url: "https://github.com/montronedsp/hilbert16"
+license: GPL-3.0-or-later
+keywords:
+  - "Hilbert's sixteenth problem"
+  - "limit cycles"
+  - "planar polynomial vector fields"
+  - "dynamical systems"
+  - "bifurcation theory"
+  - "computational mathematics"
+  - "symbolic computation"
+  - "validated numerics"
+  - "artificial intelligence"
+  - "AI-assisted scientific discovery"
+identifiers:
+  - type: url
+    value: "https://github.com/montronedsp/hilbert16"
+date-released: null
+version: null

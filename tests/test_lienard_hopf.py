@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Andrea Montrone
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """
 Tests for Milestone 2: Lienard Hopf bifurcation.
 """

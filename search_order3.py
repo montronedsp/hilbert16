@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Andrea Montrone
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Search for an order-3 quadratic weak focus: sigma4=sigma6=0, sigma8!=0."""
 import numpy as np
 from scipy.optimize import root

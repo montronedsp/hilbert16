@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Andrea Montrone
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """
 Milestone 1: Van der Pol limit cycle via a Poincare return map.
 

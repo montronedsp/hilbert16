@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Andrea Montrone
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """
 Regression tests for Milestone 06.02: Yu–Zeng 2020 four-cycle reproduction.
 

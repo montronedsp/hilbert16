@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Andrea Montrone
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """
 M06.03 — Shared return-map infrastructure (generic, system-agnostic).
 
