@@ -3,56 +3,66 @@
 Computational explorations of limit cycles in planar polynomial vector fields,
 motivated by the second part of Hilbert's 16th problem.
 
-**Scope:** learning nonlinear dynamics and building reproducible, checkable
-computations. This repo does NOT claim to solve any open problem. Hilbert's 16th
-is still open (even H(2) is unknown), and any apparent new result is treated as
-an error until independently verified.
+**Scope:** building reproducible, checkable computations. This repo does NOT
+claim to solve any open problem. Hilbert's 16th is still open (even H(2) is
+unknown), and any apparent new result is treated as an error until
+independently verified.
+
+## Repository layout
+```
+src/          - Computation modules
+benchmarks/   - Exact parameter registry (benchmark registry.md)
+certification/ - Validated/interval computation (pending)
+symbolic/     - Symbolic mathematics (Lyapunov quantities, etc.)
+research/     - Original research experiments (pending)
+tests/        - Regression tests
+results/      - Numerical output (JSON, PNG)
+notes/        - Per-milestone notes and open gaps
+```
 
 ## Status
-- [x] Milestone 1: Van der Pol limit cycle via Poincare return map
-  (fixed-point + variational-equation multiplier + tolerance sweep; 4 pytest pass)
-- [x] Milestone 2: Lienard systems / Hopf bifurcation, small-amplitude cycles
-  (supercritical Hopf at mu=0, amplitude ~ sqrt(mu) slope=0.4876, bifurcation
-  diagram; 4 pytest pass)
-- [x] Milestone 3: Lyapunov (focus) quantities for quadratic systems (sympy)
-  (sigma4/sigma6/sigma8 computed; order/vanishing verified numerically on 3 param sets;
-   4 pytest pass)
-- [ ] Milestone 4: reproduce a known 4-limit-cycle quadratic example
-  (Shi Songling / Chen-Wang). Exact parameters located and encoded
-  (src/milestone4_shi.py, notes/milestone4-notes.md). Double-precision return map
-  cannot reach Shi's 1e-250 regime (3 small cycles ~1e-64 radius); Yu & Zeng's
-  simulatable values reproduce only 1 cycle, not 3. Rigorous verification exists
-  via interval arithmetic (Galias & Tucker 2022). NOT claimed as 4 verified cycles.
-- [ ] Milestone 5: reproduce a known cubic example with many cycles
-  **BLOCKED (gap):** Li–Liu–Yang (2009) H(3)>=13 construction is non-constructive
-  (Abelian integrals); no exact simulatable parameter set located in freely
-  accessible literature. Per the no-fabrication rule, no cubic system or
-  parameters are invented. See notes/milestone5-notes.md. Awaiting user decision:
-  (a) provide exact parameters, (b) pivot to an exactly-parameterized cubic task,
-  or (c) move to Track B/C.
+- [x] M06.01: Primary-source transcription audit (Yu-Zeng 2020 eq. 13:
+      lambda = -2/10^8, NOT -1/108 — PDF text extraction dropped superscript)
+- [x] M06.02: Corrected four-cycle numerical reproduction
+      (section x=0, dx/dt<0; all 4 cycles found; 9 tests pass)
+- [x] M06.03: Shared return-map infrastructure (src/return_map_core.py)
+- [x] M01: Van der Pol limit cycle (variational multiplier; 4 tests pass)
+- [x] M02: Lienard Hopf bifurcation (amplitude slope 0.4876 ~ 0.5; 4 tests pass)
+- [x] M03: Lyapunov quantities for quadratic weak focus (sympy; 4 tests pass)
+- [ ] M04: Shi Songling 4-cycle system (params located; double precision
+      cannot reach Shi's 1e-250 regime; needs arbitrary precision)
+- [ ] M05: Cubic multi-cycle example — BLOCKED (no exact simulatable
+      parameters located in freely accessible literature)
+- [ ] M06.04: Symbolic mathematics qualification (in progress)
+- [ ] M06.05: Arbitrary-precision backend (pending)
+- [ ] M06.06: Validated integration proof of concept (pending)
+- [ ] M06.07: Four-cycle interval certification attempt (pending)
+- [ ] M06.08: Original research roadmap (pending)
 
 ## Run
     pip install -r requirements.txt
-    python src/van_der_pol_return_map.py      # Milestone 1
-    python src/lienard_hopf.py                # Milestone 2
-    python src/milestone3_verify.py           # Milestone 3 numeric check
-    python src/milestone4_shi.py              # Milestone 4 (single resolved cycle)
-    python -m pytest tests/                   # all tests (12 pass)
+    python src/yuzeng_return_map.py      # M06.02 four-cycle reproduction
+    python src/van_der_pol_return_map.py # M01
+    python src/lienard_hopf.py           # M02
+    python src/milestone3_verify.py      # M03
+    python -m pytest tests/              # all tests (21 pass)
 
-Outputs go to `results/`. Literature notes in `notes/`.
+Outputs go to `results/`. Exact parameter registry in `benchmarks/registry.md`.
+Claims ledger in `CLAIMS.md`.
 
-## Milestone 1 results (mu = 1)
-- Fixed point of return map on section {y=0, x>0}: r* = 2.008619860875
-- Period: T = 6.663286859323
-- Floquet multiplier P'(r*) ~ 8.6e-4 (stable, variational equation)
-- Matches the commonly cited period ~6.6633 and the small-mu averaging
-  prediction (amplitude ~ 2, multiplier ~ exp(-2 pi mu)).
+## Milestone 06.02 results (Yu–Zeng 2020, corrected parameters)
+Section: x = 0, 0 < y < 1, dx/dt < 0. Parameters: lambda = -2e-8,
+epsilon = -1e-3, delta = -0.1.
 
-## Milestone 2 results (Lienard x' = y - x^3/3 + mu*x, y' = -x)
-- Hopf bifurcation at mu = 0: origin stable for mu < 0 (no cycle),
-  unstable for mu > 0 with a unique stable limit cycle (Lienard's theorem).
-- Amplitude vs mu for mu > 0: fit A = C * mu^slope, slope = 0.4876 (Hopf
-  prediction 0.5), C = 1.94.
-- Tolerance convergence at mu = 0.2 confirmed (amplitude stable to ~1e-10).
+| Cycle | y* | Period T | |multiplier| | stable |
+|-------|-----|----------|-------------|--------|
+| LC1 | 0.003453076940 | 6.2822820860 | 1.0000000853 | No |
+| LC2 | 0.005877200559 | 6.2803599568 | 0.9999997349 | Yes |
+| LC3 | 0.030571249403 | 6.0218589654 | 1.0041556297 | No |
+| LC4 | 0.044427142099 | 4.6780466742 | 1.1699e-04 | Yes |
 
-See `CLAIMS.md` for what is known vs. computed.
+Tolerance convergence confirmed. See CLAIMS.md for full claims ledger.
+
+## Scientific integrity
+All claims tagged in CLAIMS.md. Negative results preserved in notes/.
+No GitHub Actions. Commits use MontroneDSP author identity only.
