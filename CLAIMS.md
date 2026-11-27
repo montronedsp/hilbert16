@@ -28,6 +28,23 @@ Each claim is tagged KNOWN / COMPUTED / CONJECTURE / UNVERIFIED.
 - NOT CLAIMED: uniqueness of the cycle. That follows from Lienard's theorem
   (KNOWN), not from this numerical experiment.
 
+## Milestone 2 (Lienard Hopf bifurcation)
+System: x' = y - x^3/3 + mu*x,  y' = -x (F(x) = x^3/3 - mu*x).
+- KNOWN: Hopf bifurcation at mu = 0; trace(J(0,0)) = mu, det = 1.
+  Origin stable for mu < 0, unstable for mu > 0. Supercritical Hopf:
+  a unique stable limit cycle is born for mu > 0 (Lienard's theorem,
+  Lienard 1928 / Perko; Hopf 1942 / Guckenheimer & Holmes).
+- COMPUTED: return map on {y=0, x>0} (downward crossings), DOP853
+  rtol=1e-11, atol=1e-13, multiplier via variational equation.
+  No cycle for mu in {-0.5, -0.2, -0.1}; stable cycle found for
+  mu in {0.05, 0.1, 0.2, 0.5, 1.0}, all with |P'(r*)| < 1.
+- COMPUTED: amplitude scaling fit A = C * mu^slope (mu > 0):
+  slope = 0.4876 (Hopf prediction 0.5), C = 1.94, 5 points.
+- COMPUTED: tolerance convergence at mu = 0.2 confirmed (amplitude stable
+  to ~1e-10 across rtol 1e-8 -> 1e-12).
+- COMPUTED: tests/test_lienard_hopf.py asserts no cycle for mu < 0,
+  stable cycle for mu > 0, slope ~ 0.5, tolerance convergence. 4 passed.
+
 ## Milestone 4 (Shi Songling 4-cycle quadratic system)
 - KNOWN: H(2) >= 4, shown independently by Shi Songling (1980, Scientia Sinica 23,
   153-158) and Chen Lan-Sun & Wang Ming-Shu (1979, Acta Math. Sinica). Whether

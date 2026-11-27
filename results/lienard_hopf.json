@@ -1,0 +1,110 @@
+{
+  "rows": [
+    {
+      "mu": -0.5,
+      "amplitude": null,
+      "period": null,
+      "multiplier": null,
+      "found": false
+    },
+    {
+      "mu": -0.2,
+      "amplitude": null,
+      "period": null,
+      "multiplier": null,
+      "found": false
+    },
+    {
+      "mu": -0.1,
+      "amplitude": null,
+      "period": null,
+      "multiplier": null,
+      "found": false
+    },
+    {
+      "mu": -0.05,
+      "amplitude": null,
+      "period": null,
+      "multiplier": null,
+      "found": false
+    },
+    {
+      "mu": 0.0,
+      "amplitude": null,
+      "period": null,
+      "multiplier": null,
+      "found": false
+    },
+    {
+      "mu": 0.05,
+      "amplitude": 0.44715733667915775,
+      "period": 6.284166990918771,
+      "multiplier": 0.7302935774060888,
+      "found": true
+    },
+    {
+      "mu": 0.1,
+      "amplitude": 0.6321378110188578,
+      "period": 6.287111272285678,
+      "multiplier": 0.532810768819803,
+      "found": true
+    },
+    {
+      "mu": 0.2,
+      "amplitude": 0.892641771096034,
+      "period": 6.29887671384943,
+      "multiplier": 0.28125533699238686,
+      "found": true
+    },
+    {
+      "mu": 0.5,
+      "amplitude": 1.3973725063945195,
+      "period": 6.380675801774906,
+      "multiplier": 0.026971360520910745,
+      "found": true
+    },
+    {
+      "mu": 1.0,
+      "amplitude": 1.9192758356303834,
+      "period": 6.663286859324645,
+      "multiplier": -0.037071565950398705,
+      "found": true
+    }
+  ],
+  "fit": {
+    "slope": 0.48760754890089825,
+    "intercept": 0.663147301829233,
+    "C": 1.9408913024675079,
+    "n": 5
+  },
+  "convergence": [
+    {
+      "rtol": 1e-08,
+      "atol": 1e-10,
+      "amplitude": 0.8926417716728299,
+      "period": 6.2988767122351845,
+      "multiplier": 0.28125533721032137
+    },
+    {
+      "rtol": 1e-10,
+      "atol": 1e-12,
+      "amplitude": 0.8926417711265475,
+      "period": 6.298876713832826,
+      "multiplier": 0.28125533697178856
+    },
+    {
+      "rtol": 1e-11,
+      "atol": 1e-13,
+      "amplitude": 0.892641771096034,
+      "period": 6.29887671384943,
+      "multiplier": 0.28125533699238686
+    },
+    {
+      "rtol": 1e-12,
+      "atol": 1e-14,
+      "amplitude": 0.8926417710953536,
+      "period": 6.298876713852127,
+      "multiplier": 0.2812553369934019
+    }
+  ]
+}
