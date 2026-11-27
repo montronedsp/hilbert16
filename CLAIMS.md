@@ -73,3 +73,21 @@ System: x' = y - x^3/3 + mu*x,  y' = -x (F(x) = x^3/3 - mu*x).
 - NOT CLAIMED: 4 numerically verified cycles. H(2)==4 remains open. Full
   verification requires interval arithmetic (see Galias & Tucker 2022) or a
   different simulatable published example.
+
+## Milestone 5 (cubic example with many cycles) — BLOCKED (gap)
+- KNOWN: H(3) >= 13, shown by Li, Liu & Yang (2009, J. Diff. Eqs. 246, 3609-3619),
+  Li & Liu (2010), Yang et al. (2010). Whether H(3)==13 is OPEN.
+- KNOWN: Li–Liu–Yang (2009) construction is NON-CONSTRUCTIVE (counts zeros of
+  Abelian integrals); exact parameter values are not given in clean simulatable
+  form in freely accessible sources. Yang–Han–Li–Yu (2010, IJBC 20, 2569-2577)
+  determines parameters "purely numerically" (Chebyshev approximations) — no
+  exact closed-form set available.
+- KNOWN: Kukles cubic canonical form (Gaiko 2016/2017, arXiv:1611.08113) has at
+  most 4 limit cycles in (3:1) distribution, but no clean simulatable parameter
+  set realizing 4 cycles is published.
+- GAP: no exact, simulatable parameter set for a multi-cycle cubic system has
+  been located from freely accessible literature. Per the no-fabrication rule,
+  Milestone 5 cannot be executed as specified; no cubic system or parameters are
+  invented. See notes/milestone5-notes.md.
+- NOT CLAIMED: any numerically verified multi-cycle cubic example.
+

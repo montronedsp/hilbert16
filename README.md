@@ -24,6 +24,12 @@ an error until independently verified.
   simulatable values reproduce only 1 cycle, not 3. Rigorous verification exists
   via interval arithmetic (Galias & Tucker 2022). NOT claimed as 4 verified cycles.
 - [ ] Milestone 5: reproduce a known cubic example with many cycles
+  **BLOCKED (gap):** Li–Liu–Yang (2009) H(3)>=13 construction is non-constructive
+  (Abelian integrals); no exact simulatable parameter set located in freely
+  accessible literature. Per the no-fabrication rule, no cubic system or
+  parameters are invented. See notes/milestone5-notes.md. Awaiting user decision:
+  (a) provide exact parameters, (b) pivot to an exactly-parameterized cubic task,
+  or (c) move to Track B/C.
 
 ## Run
     pip install -r requirements.txt
