@@ -78,10 +78,10 @@ in the project's original framing). Work to date includes:
 | M06.02 Four-cycle reproduction | Complete | Four return-map fixed points on section x=0, dx/dt<0 |
 | M06.03 Shared infrastructure | Complete | Generic return-map module (return_map_core.py) |
 | M06.04 Symbolic qualification | Complete | Authoritative symbolic implementation; residual + homological-equation verification; c3 = pi*C4 verified |
-| M06.05 Arbitrary-precision backend | Pending | mpmath/MPFR investigation |
-| M06.06 Validated integration | Pending | CAPD/MPFR proof of concept |
-| M06.07 Interval certification | Pending | Four-cycle certification attempt |
-| M06.08 Research roadmap | Pending | First tractable original experiment |
+| M06.05 Arbitrary-precision backend | Done | mpmath arbitrary-precision backend (dps=30); double-precision fixed points confirmed (residuals ~1e-10) |
+| M06.06 Validated integration | Done (PoC) | Interval enclosure step (mpmath.iv); CAPD unavailable, documented honestly |
+| M06.07 Interval certification | BLOCKED/documented | Not certified; honest gaps documented (CAPD/Taylor models needed) |
+| M06.08 Research roadmap | Done | Roadmap + lambda continuation experiment; all 4 cycles tracked across 9 lambdas |
 | M4 Shi 4-cycle system | Partial | Parameters located; double precision cannot reach Shi's regime |
 | M5 Cubic multi-cycle | Blocked | No exact simulatable parameters located in accessible literature |
 

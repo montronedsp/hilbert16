@@ -114,6 +114,39 @@ System: x' = y - x^3/3 + mu*x,  y' = -x (F(x) = x^3/3 - mu*x).
   21 repo tests pass.
 
 
+## M06.06 — Validated integration proof of concept
+- BLOCKED (tooling): CAPD / MPFR-based validated integrators are NOT available
+  in this environment (no CAPD headers/libs, no Python MPFR binding), so a
+  rigorous validated integrator cannot be built here.
+- NUMERICALLY REPRODUCED (PoC only): certification/validated_ivp.py implements
+  a first-order interval-arithmetic enclosure step (mpmath.iv, Taylor with
+  Jacobian remainder) and measures enclosure-width growth over one LC2 period
+  (~width stays ~1e-18 for a point start; ~1e-8 for a 2e-6-wide y-box).
+- NOT CLAIMED: this is not a validated integrator and does not certify
+  anything; see M06.07.
+
+## M06.07 — Four-cycle interval certification attempt
+- UNVERIFIED / BLOCKED: certification/interval_certification_attempt.py
+  encloses the LC2 flow over one period from a y-box around LC2. The x-enclosure
+  is tight but does NOT contain 0 (flowing for a fixed period T is not the
+  Poincare return map; the crossing time depends on y0).
+- NOT CLAIMED: no fixed point is interval certified. Rigorous certification
+  needs: a CAPD/Taylor-model validated integrator, section-crossing detection
+  inside the interval flow, and an interval Newton/Krawczyk operator on
+  P(y) - y. None are available or implemented.
+- The four cycles remain NUMERICALLY REPRODUCED (M06.02 / M06.05), not
+  INTERVAL CERTIFIED.
+
+## M06.08 — Research roadmap + first tractable experiment
+- NUMERICALLY REPRODUCED (exploratory): research/roadmap.md (roadmap) and
+  research/continuation_lambda.py (continuation of the four Yu–Zeng cycles as
+  lambda varies in [-2e-8, -1.8e-8]); results in
+  results/continuation_lambda.json. All four cycles tracked smoothly across
+  9 lambdas; no saddle-node or fifth cycle in this range.
+- NOT CLAIMED: any new result; the continuation is reproducible exploration
+  only, documented as NUMERICALLY REPRODUCED / conjecture-level at most.
+
+
 ## Milestone 4 (Shi Songling 4-cycle quadratic system)
 - KNOWN: H(2) >= 4 (Shi Songling 1980, Scientia Sinica 23, 153-158;
   Chen Lan-Sun & Wang Ming-Shu 1979, Acta Math. Sinica). H(2) == 4 is OPEN.
