@@ -172,9 +172,97 @@ def solve_linear_consistent(M, hvec):
 # Recursive computation with verification
 # ---------------------------------------------------------------------------
 
+def _focal_recursion(Pexpr, Qexpr, max_degree, verify):
+    """
+    Core verified recursion on quadratic parts Pexpr, Qexpr.
+
+    Pexpr/Qexpr may be the symbolic PARAMS polynomials (slow, gives the
+    symbolic C_k) or a fixed numeric instance (fast, gives numeric C_k).
+    The identical code path is used for both, so the two ways of evaluating
+    focal quantities cannot drift apart.
+
+    Returns (V, focals, param_polys, residuals).
+    """
+    V = {2: R2}
+    focals = {}
+    param_polys = {}
+    residuals = {}
+
+    for k in range(3, max_degree + 1):
+        Vprev = V[k - 1]
+        N = expand(Pexpr * diff(Vprev, x) + Qexpr * diff(Vprev, y))
+
+        if k % 2 == 0:
+            rad = angular_mean(N)
+            focals[k] = rad
+            # Extract C_k: at (x=1, y=0), R2 = 1
+            param_polys[k] = expand(rad).subs({x: 1, y: 0})
+            nonrad = expand(N - rad)
+        else:
+            focals[k] = Integer(0)
+            param_polys[k] = Integer(0)
+            nonrad = N
+
+        if verify:
+            # Verify degree of N_k
+            if N != 0:
+                degN = Poly(N, x, y).total_degree()
+                assert degN == k, \
+                    f"N_{k} has degree {degN}, expected {k}"
+
+            # Verify radial part matches
+            if k % 2 == 0 and rad != 0:
+                degRad = Poly(rad, x, y).total_degree()
+                assert degRad == k, \
+                    f"sigma_{k} has degree {degRad}, expected {k}"
+
+        # Solve homological equation L(V_k) = -nonrad
+        M, monoms, idx = lie_derivative_matrix(k)
+        pe = Poly(expand(-nonrad), x, y)
+        hvec = Matrix([pe.coeff_monomial(x**(k - t) * y**t)
+                       for t in range(k + 1)])
+        try:
+            gvec = solve_linear_consistent(M, hvec)
+        except ValueError as e:
+            raise ValueError(
+                f"Homological equation inconsistent at degree {k}: {e}")
+
+        g = Integer(0)
+        for t in range(k + 1):
+            g += gvec[t] * monoms[t]
+        # Kernel element (R2^{k/2} for even k) removed: zero angular mean.
+        # L(R2^{k/2}) = 0, so this does not change L(V_k).
+        g = expand(g - angular_mean(expand(g)))
+
+        if verify:
+            # Verify degree of V_k
+            if g != 0:
+                degG = Poly(g, x, y).total_degree()
+                assert degG == k, \
+                    f"V_{k} has degree {degG}, expected {k}"
+
+            # Verify zero angular mean of V_k
+            g_mean = angular_mean(g)
+            assert g_mean == 0, \
+                f"V_{k} has nonzero angular mean: {g_mean}"
+
+            # Verify residual of the homological equation using the FINAL V_k:
+            #   L(V_k) + nonrad == 0
+            # (together with rad this gives dV/dt = sigma_k at even degree).
+            Lg = expand(-y * diff(g, x) + x * diff(g, y))
+            residual = expand(Lg + nonrad)
+            assert residual == 0, \
+                f"Residual L(V_{k}) + N^nonrad_{k} = {residual} != 0"
+            residuals[k] = residual
+
+        V[k] = g
+
+    return V, focals, param_polys, residuals
+
+
 def compute_focal_quantities(max_degree=8, verify=True):
     """
-    Recursively compute V_k and focal quantities sigma_k.
+    Recursively compute V_k and focal quantities sigma_k (symbolic in PARAMS).
 
     Parameters
     ----------
@@ -195,97 +283,39 @@ def compute_focal_quantities(max_degree=8, verify=True):
     if cached is not None:
         return cached
 
-    V = {2: R2}
-    focals = {}
-    param_polys = {}
-    residuals = {}
-
-    for k in range(3, max_degree + 1):
-        Vprev = V[k - 1]
-        N = expand(P * diff(Vprev, x) + Q * diff(Vprev, y))
-
-        if k % 2 == 0:
-            rad = angular_mean(N)
-            focals[k] = rad
-            # Extract C_k: at (x=1, y=0), R2 = 1
-            param_polys[k] = expand(rad).subs({x: 1, y: 0})
-            nonrad = expand(N - rad)
-        else:
-            focals[k] = Integer(0)
-            param_polys[k] = Integer(0)
-            nonrad = N
-
-        if verify:
-            # Verify degree of N_k
-            if N != 0:
-                pN = Poly(N, x, y)
-                degN = pN.total_degree()
-                assert degN == k, \
-                    f"N_{k} has degree {degN}, expected {k}"
-
-            # Verify radial part matches
-            if k % 2 == 0:
-                rad_poly = Poly(rad, x, y)
-                if rad != 0:
-                    degRad = rad_poly.total_degree()
-                    assert degRad == k, \
-                        f"sigma_{k} has degree {degRad}, expected {k}"
-
-            # Solve homological equation L(V_k) = -nonrad
-            M, monoms, idx = lie_derivative_matrix(k)
-            pe = Poly(expand(-nonrad), x, y)
-            hvec = Matrix([pe.coeff_monomial(x**(k - t) * y**t)
-                           for t in range(k + 1)])
-            try:
-                gvec = solve_linear_consistent(M, hvec)
-            except ValueError as e:
-                raise ValueError(
-                    f"Homological equation inconsistent at degree {k}: {e}")
-
-            g = Integer(0)
-            for t in range(k + 1):
-                g += gvec[t] * monoms[t]
-            # Kernel element (R2^{k/2} for even k) removed: zero angular mean.
-            # L(R2^{k/2}) = 0, so this does not change L(V_k).
-            g = expand(g - angular_mean(expand(g)))
-
-            # Verify degree of V_k
-            if g != 0:
-                pG = Poly(g, x, y)
-                degG = pG.total_degree()
-                assert degG == k, \
-                    f"V_{k} has degree {degG}, expected {k}"
-
-            # Verify zero angular mean of V_k
-            g_mean = angular_mean(g)
-            assert g_mean == 0, \
-                f"V_{k} has nonzero angular mean: {g_mean}"
-
-            # Verify residual of the homological equation using the FINAL V_k:
-            #   L(V_k) + nonrad == 0
-            # (together with rad this gives dV/dt = sigma_k at even degree).
-            Lg = expand(-y * diff(g, x) + x * diff(g, y))
-            residual = expand(Lg + nonrad)
-            assert residual == 0, \
-                f"Residual L(V_{k}) + N^nonrad_{k} = {residual} != 0"
-            residuals[k] = residual
-
-            V[k] = g
-        else:
-            M, monoms, idx = lie_derivative_matrix(k)
-            pe = Poly(expand(-nonrad), x, y)
-            hvec = Matrix([pe.coeff_monomial(x**(k - t) * y**t)
-                           for t in range(k + 1)])
-            gvec = solve_linear_consistent(M, hvec)
-            g = Integer(0)
-            for t in range(k + 1):
-                g += gvec[t] * monoms[t]
-            g = expand(g - angular_mean(g))
-            V[k] = g
-
-    result = (V, focals, param_polys, residuals)
+    result = _focal_recursion(P, Q, max_degree, verify)
     _cache_put(key, result)
     return result
+
+
+def focal_quantities_at(param_values, max_degree=8, verify=True):
+    """
+    Focal quantities C_k for a FIXED parameter instance (fast path).
+
+    Substitutes the parameters first, so the recursion runs on exact rational
+    coefficients instead of symbolic parameter polynomials: degree 8 costs
+    milliseconds here versus about a minute symbolically. Uses the same
+    _focal_recursion core (with the same residual/degree/zero-mean checks).
+
+    param_values : sequence of 6 values in PARAMS order, or a dict keyed by
+    symbol or symbol name. Values are converted via Rational(str(v)), so
+    ints, rationals and decimal floats are kept exact.
+
+    Returns dict {k: C_k} for even k = 4..max_degree (numbers).
+    """
+    if isinstance(param_values, dict):
+        vals = [param_values.get(p, param_values.get(str(p), 0))
+                for p in PARAMS]
+    else:
+        vals = list(param_values)
+        if len(vals) != len(PARAMS):
+            raise ValueError(
+                f"expected {len(PARAMS)} parameter values, got {len(vals)}")
+    subs = {p: sp.Rational(str(v)) for p, v in zip(PARAMS, vals)}
+    Pv = expand(P.subs(subs))
+    Qv = expand(Q.subs(subs))
+    _, _, param_polys, _ = _focal_recursion(Pv, Qv, max_degree, verify)
+    return {k: param_polys[k] for k in param_polys if k >= 4 and k % 2 == 0}
 
 
 # ---------------------------------------------------------------------------
@@ -398,93 +428,117 @@ def exact_examples():
     return examples
 
 
-def find_second_order_example(max_try=40):
+_SECOND_ORDER_CACHE = None
+
+
+def find_second_order_example():
     """
-    Search for an exact rational second-order weak focus:
+    Find exact rational parameters of a second-order weak focus:
     sigma4 = sigma6 = 0, sigma8 != 0.
 
-    Strategy: fix a02 = 1 and three further parameters as small rationals,
-    use the linearity of sigma4 in (a11, b20) on each slice to eliminate one
-    variable, then solve sigma6 = 0 for the remaining one over small rational
-    candidates, and keep the first candidate with sigma8 != 0.
+    Normalises a02 = 1 (the scaling (x, y) -> (lam*x, lam*y) maps quadratic
+    coefficients by lam and preserves vanishing of focal quantities).
+    On a slice (a20, b02, b11), sigma4 = 0 is affine in (a11, b20):
+    eliminate one variable exactly, substitute into sigma6 to get a
+    univariate polynomial, take its rational roots, and confirm sigma8 != 0
+    with the fast instance recursion focal_quantities_at (no symbolic
+    degree-8 computation needed).
 
-    Returns a list of 6 exact values (for PARAMS order) or None.
+    Returns a list of 6 exact values in PARAMS order, or None.
     """
+    global _SECOND_ORDER_CACHE
+    if _SECOND_ORDER_CACHE is not None:
+        return _SECOND_ORDER_CACHE
+
     s4 = focal_parameter_polynomial(4)
     s6 = focal_parameter_polynomial(6)
-    s8 = focal_parameter_polynomial(8)
 
-    # Candidate slices: (a20, a02, b02, b11) fixed; solve for (a11, b20).
+    # Slices (a20, b02, b11) with a02 normalised to 1.
     slices = [
-        (0, 1, sp.Rational(1, 2), 0),
-        (0, 1, 0, sp.Rational(1, 3)),
-        (sp.Rational(1, 2), 1, 0, 0),
-        (0, 1, sp.Rational(-1, 2), sp.Rational(1, 2)),
-        (sp.Rational(-1, 3), 1, sp.Rational(1, 4), 0),
-        (0, 2, sp.Rational(1, 3), sp.Rational(-1, 5)),
-        (sp.Rational(1, 4), 1, sp.Rational(-1, 3), sp.Rational(1, 7)),
-        (sp.Rational(-1, 2), 1, sp.Rational(1, 5), sp.Rational(2, 3)),
+        (0, 0, 0),
+        (0, sp.Rational(1, 2), 0),
+        (sp.Rational(1, 3), 0, sp.Rational(1, 4)),
+        (0, 0, sp.Rational(1, 2)),
+        (sp.Rational(-1, 2), sp.Rational(1, 3), 0),
+        (sp.Rational(1, 5), sp.Rational(-1, 4), sp.Rational(2, 7)),
+        (0, sp.Rational(-1, 3), sp.Rational(1, 5)),
+        (sp.Rational(2, 3), sp.Rational(1, 6), sp.Rational(-1, 4)),
+        (sp.Rational(-3, 5), sp.Rational(2, 5), sp.Rational(1, 3)),
+        (sp.Rational(1, 7), sp.Rational(-2, 3), sp.Rational(4, 5)),
+        (sp.Rational(-1, 4), sp.Rational(1, 6), sp.Rational(-2, 7)),
+        (sp.Rational(5, 6), sp.Rational(-1, 2), sp.Rational(1, 9)),
     ]
+    scan = [sp.Rational(n, d) for d in (1, 2, 3, 4, 5, 6)
+            for n in range(-8, 9)]
 
-    a11_cands = [sp.Rational(n, d) for d in (1, 2, 3, 4, 5)
-                 for n in range(-max_try, max_try + 1)]
+    def confirm(params):
+        """Exact sigma4/sigma6 check plus fast numeric-instance sigma8."""
+        if sp.expand(s4.subs(params)) != 0:
+            return None
+        if sp.expand(s6.subs(params)) != 0:
+            return None
+        seq = [params.get(p, 0) for p in PARAMS]
+        if focal_quantities_at(seq, max_degree=8, verify=True).get(8, 0) == 0:
+            return None
+        return seq
 
-    for (a20_v, a02_v, b02_v, b11_v) in slices:
-        base = {a20: a20_v, a02: a02_v, b02: b02_v, b11: b11_v}
-        for a11_v in a11_cands:
-            if a11_v == 0:
+    for (a20_v, b02_v, b11_v) in slices:
+        base = {a02: 1, a20: a20_v, b02: b02_v, b11: b11_v}
+        s4e = sp.expand(s4.subs(base))
+        s6e = sp.expand(s6.subs(base))
+        # Eliminate whichever of (b20, a11) appears linearly in sigma4.
+        for elim, keep in ((b20, a11), (a11, b20)):
+            p4 = sp.Poly(s4e, elim)
+            if p4.degree() != 1:
                 continue
-            sub = dict(base)
-            sub[a11] = a11_v
-            # sigma4 is affine in b20 on this slice: solve s4(b20) = 0.
-            s4_b20 = sp.expand(s4.subs(sub))
-            # Collect as polynomial in b20.
-            poly = sp.Poly(s4_b20, b20)
-            if poly.degree() == 0:
-                if s4_b20 != 0:
-                    continue
-                # sigma4 identically 0 in b20: try small rational b20.
-                b20_cands = a11_cands
+            c1, c0 = p4.all_coeffs()
+            if c1 == 0:
+                continue
+            elim_expr = sp.simplify(-c0 / c1)          # in `keep` only
+            s6_along = sp.expand(s6e.subs(elim, elim_expr))
+            num = sp.expand(sp.together(s6_along).as_numer_denom()[0])
+            if num == 0:
+                # sigma6 vanishes along the whole sigma4=0 line:
+                # any rational point with sigma8 != 0 works.
+                keep_cands = list(scan)
             else:
-                roots = sp.roots(poly)
-                b20_cands = [r for r in roots if r.is_Rational]
-                if not b20_cands:
+                pk = sp.Poly(num, keep)
+                if pk.degree() < 1:
                     continue
-            for b20_v in b20_cands:
-                sub2 = dict(sub)
-                sub2[b20] = b20_v
-                if sp.expand(s4.subs(sub2)) != 0:
+                keep_cands = [r for r in sp.roots(pk) if r.is_Rational]
+            for t in keep_cands:
+                elim_v = sp.simplify(elim_expr.subs(keep, t))
+                if not (t.is_Rational and elim_v.is_Rational):
                     continue
-                if sp.expand(s6.subs(sub2)) != 0:
-                    continue
-                if sp.expand(s8.subs(sub2)) == 0:
-                    continue
-                return [sub2.get(p, 0) for p in PARAMS]
+                params = dict(base)
+                params[keep] = t
+                params[elim] = elim_v
+                seq = confirm(params)
+                if seq is not None:
+                    _SECOND_ORDER_CACHE = seq
+                    return seq
     return None
 
 
 def verify_example(name, param_dict, expected_order=None, max_degree=8):
     """
-    Verify a specific parameter configuration:
-    - Evaluate sigma4, sigma6, sigma8 (and sigma10 only when expected_order
-      is 10, since degree-10 computation is expensive)
+    Verify a specific parameter configuration using the fast instance
+    recursion focal_quantities_at (exact rationals, full verification):
+    - Evaluate sigma4, sigma6, sigma8 (and sigma10 only when needed)
     - Check weak-focus order matches expected_order
     - Returns results dict. actual_order = 0 means centre (all computed
-      focal quantities vanish).
+      focal quantities vanish; for quadratics sigma4=sigma6=sigma8=0
+      implies centre by Bautin's order <= 3 theorem).
     """
-    subs = eval_at(param_dict)
-    results = {"name": name, "params": param_dict, "subs": subs}
+    vals = [param_dict.get(str(p), 0) for p in PARAMS]
+    sigma = focal_quantities_at(vals, max_degree=max_degree, verify=True)
+    results = {"name": name, "params": param_dict}
 
-    ks = [4, 6, 8]
-    if expected_order == 10 or max_degree >= 10:
-        ks.append(10)
+    ks = sorted(k for k in sigma if k >= 4)
     for k in ks:
-        f = focal_parameter_polynomial(k)
-        val = sp.simplify(f.subs(subs))
-        results[f"sigma{k}"] = val
-        results[f"sigma{k}_zero"] = (val == 0)
+        results[f"sigma{k}"] = sigma[k]
+        results[f"sigma{k}_zero"] = (sigma[k] == 0)
 
-    # Determine actual order: first nonzero focal quantity, else centre (0).
     actual_order = 0
     for k in ks:
         if not results[f"sigma{k}_zero"]:
