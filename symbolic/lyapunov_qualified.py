@@ -145,22 +145,26 @@ def lie_derivative_matrix(k):
 def solve_linear_consistent(M, hvec):
     """
     Particular solution of M g = hvec (consistent system), free vars = 0.
-    Raises ValueError if system is inconsistent.
+    Raises ValueError if the system is inconsistent, and verifies the
+    returned solution satisfies M g = hvec exactly.
     """
     n = M.cols
     aug = M.row_join(hvec)
     rref, pivots = aug.rref()
-    # Check consistency: rows with all zeros in M but nonzero in augmented col
-    for row in range(n, aug.rows):
-        if aug[row, n] != 0:
-            # Check if the M-part of this row is all zero
-            if all(aug[row, col] == 0 for col in range(n)):
-                raise ValueError(
-                    f"Inconsistent linear system at row {row}")
+    # After rref a row with an all-zero M-part but a nonzero augmented entry
+    # certifies inconsistency. Must inspect the RREF rows: the original rows
+    # may have nonzero M-part even when the system is inconsistent.
+    for row in range(rref.rows):
+        if rref[row, n] != 0 and all(rref[row, col] == 0 for col in range(n)):
+            raise ValueError(
+                f"Inconsistent linear system at row {row}")
     gvec = Matrix.zeros(n, 1)
     for row, col in enumerate(pivots):
         if col < n:
             gvec[col] = rref[row, n]
+    # Exact verification of the homological solve: M g must equal hvec.
+    if M * gvec != hvec:
+        raise ValueError("Linear solve failed verification: M*g != hvec")
     return gvec
 
 
@@ -241,11 +245,9 @@ def compute_focal_quantities(max_degree=8, verify=True):
             g = Integer(0)
             for t in range(k + 1):
                 g += gvec[t] * monoms[t]
-            g = expand(g)
-
-            # Verify zero-mean normalization
-            g_mean = angular_mean(g)
-            g = expand(g - g_mean)
+            # Kernel element (R2^{k/2} for even k) removed: zero angular mean.
+            # L(R2^{k/2}) = 0, so this does not change L(V_k).
+            g = expand(g - angular_mean(expand(g)))
 
             # Verify degree of V_k
             if g != 0:
@@ -254,29 +256,18 @@ def compute_focal_quantities(max_degree=8, verify=True):
                 assert degG == k, \
                     f"V_{k} has degree {degG}, expected {k}"
 
-            # Verify zero angular mean
-            g_mean_after = angular_mean(g)
-            assert g_mean_after == 0, \
-                f"V_{k} has nonzero angular mean: {g_mean_after}"
+            # Verify zero angular mean of V_k
+            g_mean = angular_mean(g)
+            assert g_mean == 0, \
+                f"V_{k} has nonzero angular mean: {g_mean}"
 
-            # Verify residual: L(V_k) + N_k == sigma_k * R2^m (for even k)
-            # i.e., L(V_k) + nonrad + rad == 0  (since N_k = nonrad + rad)
-            # L(V_k) should equal -nonrad (by construction)
-            # Residual = L(V_k) + nonrad
-            Lg = Integer(0)
-            for t, mon in enumerate(monoms):
-                Lg += gvec[t] * (Poly(expand(-y * diff(mon, x) + x * diff(mon, y)),
-                                     x, y).as_expr() if mon != 0 else Integer(0))
-            # More direct: compute L(V_k) by applying L to each term of g
-            Lg = expand(sum(gvec[t] * expand(-y * diff(mon, x) + x * diff(mon, y))
-                            for t, mon in enumerate(monoms)))
+            # Verify residual of the homological equation using the FINAL V_k:
+            #   L(V_k) + nonrad == 0
+            # (together with rad this gives dV/dt = sigma_k at even degree).
+            Lg = expand(-y * diff(g, x) + x * diff(g, y))
             residual = expand(Lg + nonrad)
-            if k % 2 == 0:
-                # For even k, L(V_k) + nonrad should equal 0 (rad is handled separately)
-                # Actually: dV/dt = L(V_k) + N_k = L(V_k) + nonrad + rad
-                # We want L(V_k) + nonrad = 0 (the non-radial part cancels)
-                # And rad is the radial part (focal quantity)
-                pass
+            assert residual == 0, \
+                f"Residual L(V_{k}) + N^nonrad_{k} = {residual} != 0"
             residuals[k] = residual
 
             V[k] = g
@@ -365,61 +356,137 @@ def exact_examples():
     Return dict of exact example configurations with expected weak-focus order.
 
     Each entry: name -> (param_dict, expected_order, description)
+    expected_order: 4/6/8/10 = first nonzero focal quantity,
+                    0 = centre (all focal quantities vanish; for quadratic
+                    systems this follows from sigma4=sigma6=sigma8=0 together
+                    with Bautin's theorem that a quadratic weak focus has
+                    order <= 3).
     """
     examples = {}
 
-    # First-order weak focus: sigma4 != 0
-    # a02 = a11 = 1, others 0  -> sigma4 = 1/4
+    # First-order weak focus: sigma4 != 0.
+    # a02 = a11 = 1 -> sigma4 = (a02*a11)/4 = 1/4.
     examples["first_order_focus"] = ({
         str(a20): 0, str(a11): 1, str(a02): 1,
         str(b20): 0, str(b11): 0, str(b02): 0,
-    }, 4, "sigma4 = 1/4 != 0")
+    }, 4, "sigma4 = 1/4 != 0: first-order weak focus")
 
-    # Second-order weak focus: sigma4 = sigma6 = 0, sigma8 != 0
-    # Constructed by solving sigma4 = sigma6 = 0
-    examples["second_order_focus"] = ({
-        str(a20): 0, str(a11): 0, str(a02): 1,
-        str(b20): 0, str(b11): 0, str(b02): 0,
-    }, None, "center candidate: sigma4 = sigma6 = sigma8 = 0 (a02=1 only)")
-
-    # Hamiltonian center: divergence = P_x + Q_y = 0
-    # P_x = 2*a20*x + a11*y, Q_y = b11*x + 2*b02*y
-    # divergence = (2*a20 + b11)*x + (a11 + 2*b02)*y = 0
-    # -> a20 = -b11/2, a11 = -2*b02
+    # Hamiltonian centre: H = -(x^2+y^2)/2 + x^3/3 + x*y^2
+    #   x' =  dH/dy = -y + 2xy,   y' = -dH/dx = x - x^2 - y^2
+    # => a11 = 2, b20 = -1, b02 = -1, others 0.
+    # Hamiltonian systems have no limit cycles near an elliptic point:
+    # all focal quantities vanish.
     examples["hamiltonian_center"] = ({
+        str(a20): 0, str(a11): 2, str(a02): 0,
+        str(b20): -1, str(b11): 0, str(b02): -1,
+    }, 0, "Hamiltonian centre: exact closed orbits, all sigma_k = 0")
+
+    # Linear centre (trivial): all parameters zero.
+    examples["linear_center"] = ({
         str(a20): 0, str(a11): 0, str(a02): 0,
         str(b20): 0, str(b11): 0, str(b02): 0,
-    }, None, "trivial center (linear part only)")
+    }, 0, "linear centre: all sigma_k = 0")
 
-    # Reversible center: symmetric under (x, y) -> (x, -y) with t -> -t
-    # Requires a11 = b20 = 0 (odd terms in y vanish appropriately)
-    examples["reversible_center"] = ({
-        str(a20): 0, str(a11): 0, str(a02): 1,
-        str(b20): 0, str(b11): 0, str(b02): 0,
-    }, None, "reversible candidate (a02=1 only)")
+    # Second-order weak focus: sigma4 = sigma6 = 0, sigma8 != 0.
+    # Constructed exactly (rational parameters) by find_second_order_example().
+    sec = find_second_order_example()
+    if sec is not None:
+        examples["second_order_focus"] = (
+            {str(s): v for s, v in zip(PARAMS, sec)},
+            8, "constructed: sigma4 = sigma6 = 0, sigma8 != 0")
 
     return examples
 
 
-def verify_example(name, param_dict, expected_order=None, max_degree=10):
+def find_second_order_example(max_try=40):
+    """
+    Search for an exact rational second-order weak focus:
+    sigma4 = sigma6 = 0, sigma8 != 0.
+
+    Strategy: fix a02 = 1 and three further parameters as small rationals,
+    use the linearity of sigma4 in (a11, b20) on each slice to eliminate one
+    variable, then solve sigma6 = 0 for the remaining one over small rational
+    candidates, and keep the first candidate with sigma8 != 0.
+
+    Returns a list of 6 exact values (for PARAMS order) or None.
+    """
+    s4 = focal_parameter_polynomial(4)
+    s6 = focal_parameter_polynomial(6)
+    s8 = focal_parameter_polynomial(8)
+
+    # Candidate slices: (a20, a02, b02, b11) fixed; solve for (a11, b20).
+    slices = [
+        (0, 1, sp.Rational(1, 2), 0),
+        (0, 1, 0, sp.Rational(1, 3)),
+        (sp.Rational(1, 2), 1, 0, 0),
+        (0, 1, sp.Rational(-1, 2), sp.Rational(1, 2)),
+        (sp.Rational(-1, 3), 1, sp.Rational(1, 4), 0),
+        (0, 2, sp.Rational(1, 3), sp.Rational(-1, 5)),
+        (sp.Rational(1, 4), 1, sp.Rational(-1, 3), sp.Rational(1, 7)),
+        (sp.Rational(-1, 2), 1, sp.Rational(1, 5), sp.Rational(2, 3)),
+    ]
+
+    a11_cands = [sp.Rational(n, d) for d in (1, 2, 3, 4, 5)
+                 for n in range(-max_try, max_try + 1)]
+
+    for (a20_v, a02_v, b02_v, b11_v) in slices:
+        base = {a20: a20_v, a02: a02_v, b02: b02_v, b11: b11_v}
+        for a11_v in a11_cands:
+            if a11_v == 0:
+                continue
+            sub = dict(base)
+            sub[a11] = a11_v
+            # sigma4 is affine in b20 on this slice: solve s4(b20) = 0.
+            s4_b20 = sp.expand(s4.subs(sub))
+            # Collect as polynomial in b20.
+            poly = sp.Poly(s4_b20, b20)
+            if poly.degree() == 0:
+                if s4_b20 != 0:
+                    continue
+                # sigma4 identically 0 in b20: try small rational b20.
+                b20_cands = a11_cands
+            else:
+                roots = sp.roots(poly)
+                b20_cands = [r for r in roots if r.is_Rational]
+                if not b20_cands:
+                    continue
+            for b20_v in b20_cands:
+                sub2 = dict(sub)
+                sub2[b20] = b20_v
+                if sp.expand(s4.subs(sub2)) != 0:
+                    continue
+                if sp.expand(s6.subs(sub2)) != 0:
+                    continue
+                if sp.expand(s8.subs(sub2)) == 0:
+                    continue
+                return [sub2.get(p, 0) for p in PARAMS]
+    return None
+
+
+def verify_example(name, param_dict, expected_order=None, max_degree=8):
     """
     Verify a specific parameter configuration:
-    - Evaluate sigma4, sigma6, sigma8, sigma10 at the given parameters
+    - Evaluate sigma4, sigma6, sigma8 (and sigma10 only when expected_order
+      is 10, since degree-10 computation is expensive)
     - Check weak-focus order matches expected_order
-    - Return results dict
+    - Returns results dict. actual_order = 0 means centre (all computed
+      focal quantities vanish).
     """
     subs = eval_at(param_dict)
     results = {"name": name, "params": param_dict, "subs": subs}
 
-    for k in [4, 6, 8, 10]:
+    ks = [4, 6, 8]
+    if expected_order == 10 or max_degree >= 10:
+        ks.append(10)
+    for k in ks:
         f = focal_parameter_polynomial(k)
         val = sp.simplify(f.subs(subs))
         results[f"sigma{k}"] = val
         results[f"sigma{k}_zero"] = (val == 0)
 
-    # Determine actual order
-    actual_order = None
-    for k in [4, 6, 8, 10]:
+    # Determine actual order: first nonzero focal quantity, else centre (0).
+    actual_order = 0
+    for k in ks:
         if not results[f"sigma{k}_zero"]:
             actual_order = k
             break
@@ -468,54 +535,33 @@ def center_conditions(max_degree=8):
 # Polar-coordinate return-map coefficient derivation
 # ---------------------------------------------------------------------------
 
-def polar_return_coefficients(max_order=7):
+def return_map_leading_coefficient():
     """
-    Derive return-map coefficients from polar-coordinate formal series.
+    Leading-order relationship between the first focal quantity C4 and the
+    Poincare return map P(r) on any ray through the focus.
 
-    In polar coordinates (r, theta):
-    x = r cos theta, y = r sin theta
+    Derivation (exact):
+      V = r^2 + V_3 + V_4 + ... with dV/dt = C4 r^4 + C6 r^6 + ...
+      (dV/dt = sum of the radial parts; verified by the residual checks).
+      Over one return to the same ray:
+        V(P(r)) - V(r) = int_0^T dV/dt dt = 2*pi*C4*r^4 + O(r^6)
+      because r(t) = r + O(r^3) and T = 2*pi + O(r^2) during one turn.
+      Expanding the left side at the same section angle:
+        V(P) - V(r) = (P-r)*(2r + O(r^2)).
+      Hence  P(r) - r = pi*C4*r^3 + O(r^4).
 
-    The system becomes:
-    dr/dt = ...,  dtheta/dt = 1 + ...
+    Coefficients beyond r^3 depend on the section angle (through V_3) and on
+    the O(r^3) variation of r during the period; they are NOT claimed here.
+    The factor is pi, not 2*pi (an earlier draft claimed c3 = 2*pi*sigma4,
+    which is wrong by a factor of 2; see notes/m06.04-symbolic-qualification.md).
 
-    dr/dtheta = (dr/dt) / (dtheta/dt)
-
-    For the Bautin normal form, dtheta/dt = 1 + O(r),
-    and dr/dtheta = r * (sigma2 + sigma4*r^2 + sigma6*r^4 + ...) / (1 + O(r))
-
-    The return map P(r) = r + c3 r^3 + c5 r^5 + c7 r^7 + ...
-    where c_{2m+1} is related to sigma_{2m+2}.
-
-    Returns the relationship between focal quantities and return-map coefficients.
+    Returns dict with the exact symbolic coefficient c3 = pi*C4.
     """
-    r = symbols('r')
-    # sigma2 = 0 (no constant term), sigma4, sigma6, sigma8 are the focal quantities
-    s4, s6, s8 = symbols('s4 s6 s8')
-
-    # dr/dtheta = r * (s4*r^2 + s6*r^4 + s8*r^6 + ...) / (1 + O(r))
-    # To leading order: dr/dtheta ≈ r * (s4*r^2 + s6*r^4 + s8*r^6)
-    #                   = s4*r^3 + s6*r^5 + s8*r^7
-
-    # dP/dr relationship: dP/dr = exp(integral of (dr/dtheta)/r dtheta)
-    # Over one period (2pi): P(r) = r * exp(2pi * (average of (1/r) dr/dtheta))
-    # For small r: P(r) ≈ r + 2*pi*(coefficient of r^2 in dr/dtheta) * r^3 + ...
-
-    # dr/dtheta / r = s4*r^2 + s6*r^4 + s8*r^6
-    # Average over theta: since s4, s6, s8 are constants (no theta dependence
-    # at leading order), the average is just the value itself.
-    # P(r) - r ≈ 2*pi * (s4*r^2 + s6*r^4 + s8*r^6) * r
-    #           = 2*pi*s4*r^3 + 2*pi*s6*r^5 + 2*pi*s8*r^7
-
-    c3 = 2 * sp.pi * s4
-    c5 = 2 * sp.pi * s6
-    c7 = 2 * sp.pi * s8
-
+    C4 = focal_parameter_polynomial(4)
     return {
-        "dr_dtheta_over_r": s4*r**2 + s6*r**4 + s8*r**6,
-        "c3": c3,
-        "c5": c5,
-        "c7": c7,
-        "relationship": "c_{2m+1} = 2*pi * sigma_{2m+2} (leading order)",
+        "c3": sp.pi * C4,
+        "relationship": "c3 = pi * C4   (P(r) - r = c3*r^3 + O(r^4))",
+        "validity": "leading order only; higher orders are section-dependent",
     }
 
 
@@ -549,8 +595,8 @@ if __name__ == "__main__":
         for k in [4, 6, 8, 10]:
             print(f"  sigma{k} = {result[f'sigma{k}']}  (zero={result[f'sigma{k}_zero']})")
 
-    print("\n--- Polar-coordinate return-map relationship ---")
-    rel = polar_return_coefficients()
+    print("\n--- Return-map leading coefficient ---")
+    rel = return_map_leading_coefficient()
     for key, val in rel.items():
         print(f"  {key}: {val}")
 

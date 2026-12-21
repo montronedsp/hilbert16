@@ -2,7 +2,6 @@
 
 **Computational Mathematics and AI-Assisted Research on Hilbert's Sixteenth Problem**
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-or_later-blue.svg)](LICENSE)
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey)](LICENSE-DOCS)
 [![AI-assisted research: NVIDIA Nemotron](https://img.shields.io/badge/AI--assisted%20research-NVIDIA%20Nemotron-%2376B900)](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16)
 [![Research: Open Science](https://img.shields.io/badge/Research-Open%20Science-green)](AI_RESEARCH.md)
