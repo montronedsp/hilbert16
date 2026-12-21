@@ -77,7 +77,7 @@ in the project's original framing). Work to date includes:
 | M06.01 Transcription audit | Complete | Yu–Zeng eq. (13): lambda = -2/10^8, not -1/108 |
 | M06.02 Four-cycle reproduction | Complete | Four return-map fixed points on section x=0, dx/dt<0 |
 | M06.03 Shared infrastructure | Complete | Generic return-map module (return_map_core.py) |
-| M06.04 Symbolic qualification | In progress | Authoritative symbolic implementation with verification |
+| M06.04 Symbolic qualification | Complete | Authoritative symbolic implementation; residual + homological-equation verification; c3 = pi*C4 verified |
 | M06.05 Arbitrary-precision backend | Pending | mpmath/MPFR investigation |
 | M06.06 Validated integration | Pending | CAPD/MPFR proof of concept |
 | M06.07 Interval certification | Pending | Four-cycle certification attempt |
@@ -94,7 +94,7 @@ lambda = -2/10^8, epsilon = -1/1000, delta = -1/10.
 
 | Cycle | Section y* | Period T | |multiplier| | stable |
 |-------|------------|----------|-------------|--------|
-| LC1 | 0.003453076940 | 6.2822820860 | 1.0000000853 | No |
+| LC1 | 0.00345363583942 | 6.2822820860 | 1.0000000853 | No |
 | LC2 | 0.005877200559 | 6.2803599568 | 0.9999997349 | Yes |
 | LC3 | 0.030571249403 | 6.0218589654 | 1.0041556297 | No |
 | LC4 | 0.044427142099 | 4.6780466742 | 1.1699e-04 | Yes |

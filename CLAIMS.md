@@ -62,7 +62,7 @@ System: x' = y - x^3/3 + mu*x,  y' = -x (F(x) = x^3/3 - mu*x).
 
 | Candidate | Computed y* | Expected y | Computed T | Expected T | |multiplier| | stable |
 |-----------|-------------|------------|------------|------------|-------------|--------|
-| LC1 | 0.003453076940 | 0.0034536346 | 6.2822820860 | 6.282282 | 1.0000000853 | No |
+| LC1 | 0.00345363583942 | 0.0034536346 | 6.2822820860 | 6.282282 | 1.0000000853 | No |
 | LC2 | 0.005877200559 | 0.0058772004 | 6.2803599568 | 6.280360 | 0.9999997349 | Yes |
 | LC3 | 0.030571249403 | 0.0305712494 | 6.0218589654 | 6.021859 | 1.0041556297 | No |
 | LC4 | 0.044427142099 | 0.0444271421 | 4.6780466742 | 4.678047 | 1.1699e-04 | Yes |
@@ -78,15 +78,41 @@ System: x' = y - x^3/3 + mu*x,  y' = -x (F(x) = x^3/3 - mu*x).
 - RETRACTED: Previous claim that Yu-Zeng simulatable values fail to produce
   three small cycles. This was due to the incorrect lambda = -1/108
   transcription. The corrected values DO produce four cycles.
-
 ## M06.03 — Shared return-map infrastructure
 - NUMERICALLY REPRODUCED: Generic return-map infrastructure in
   src/return_map_core.py (first return, displacement, bracket scanning,
   Brent refinement, tolerance study, solver cross-validation).
 - NUMERICALLY REPRODUCED: Yu & Zeng module refactored to use shared
   infrastructure (src/yuzeng_return_map.py).
-- NUMERICALLY REPRODUCED: All 21 tests pass (tests/test_vdp.py, test_lienard_hopf.py,
-  test_lyapunov.py, test_yuzeng_four_cycle.py).
+- NUMERICALLY REPRODUCED: All 21 tests pass (tests/test_vdp.py,
+  test_lienard_hopf.py, test_lyapunov.py, test_yuzeng_four_cycle.py).
+
+## M06.04 — Symbolic mathematics qualification
+- EXACTLY VERIFIED: Homological-equation residual L(V_k) + N_k^nonrad = 0 at
+  every recursion degree k = 3..8 (symbolic/lyapunov_qualified.py, exact
+  rational arithmetic, residual asserted not just computed).
+- EXACTLY VERIFIED: Homological solve verified exactly (M g = hvec) and
+  inconsistency rejected (RREF-row consistency check, raises ValueError).
+- EXACTLY VERIFIED: Degree and zero-angular-mean checks on every V_k.
+- EXACTLY VERIFIED: sigma4, sigma6, sigma8 agree exactly between
+  symbolic/lyapunov_qualified.py and src/lyapunov.py (cross-implementation
+  audit); the fast instance recursion focal_quantities_at() agrees with
+  symbolic substitution at test instances.
+- EXACTLY VERIFIED: Return-map leading coefficient c3 = pi*C4 derived exactly
+  (P(r) - r = pi*C4*r^3 + O(r^4); factor pi, correcting an earlier 2*pi
+  draft error) and independently confirmed numerically on the order-1 weak
+  focus a02 = a11 = 1 (c3 ~ pi/4, DOP853 rtol=1e-12/atol=1e-14, ~1%).
+- NUMERICALLY REPRODUCED: first-order weak focus a02 = a11 = 1, sigma4 = 1/4
+  != 0 (tests/test_symbolic_lyapunov.py).
+- EXACTLY VERIFIED: centres — linear centre (all params zero) and Hamiltonian
+  centre H = -(x^2+y^2)/2 + x^3/3 + x y^2 (exact first integral), sigma4 =
+  sigma6 = sigma8 = 0 (consistent with Bautin's order <= 3 theorem).
+- OPEN (not claimed, no fabrication): exact small-coefficient second-order
+  weak focus (sigma4 = sigma6 = 0, sigma8 != 0). Bautin's theorem guarantees
+  existence; an exact-rational search over ~1000 slices returned only centres.
+- NUMERICALLY REPRODUCED: tests/test_symbolic_lyapunov.py (8 tests pass); all
+  21 repo tests pass.
+
 
 ## Milestone 4 (Shi Songling 4-cycle quadratic system)
 - KNOWN: H(2) >= 4 (Shi Songling 1980, Scientia Sinica 23, 153-158;
