@@ -1,233 +1,135 @@
 # Hilbert16
 
-**Computational Mathematics and AI-Assisted Research on Hilbert's Sixteenth Problem**
+**Computational explorations of planar polynomial dynamical systems**
 
-[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey)](LICENSE-DOCS)
-[![AI-assisted research: NVIDIA Nemotron](https://img.shields.io/badge/AI--assisted%20research-NVIDIA%20Nemotron-%2376B900)](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16)
-[![Research: Open Science](https://img.shields.io/badge/Research-Open%20Science-green)](AI_RESEARCH.md)
+[![Software: GPL-3.0-or-later](https://img.shields.io/badge/software-GPL--3.0--or--later-blue)](LICENSE)
+[![Documentation: CC BY 4.0](https://img.shields.io/badge/documentation-CC%20BY%204.0-lightgrey)](LICENSE-DOCS)
 
-## Scientific introduction
+Hilbert16 is an independent computational mathematics project by Andrea Montrone, motivated by the second part of Hilbert's sixteenth problem. It develops numerical and symbolic tools for studying limit cycles, reproducing published examples, and exploring bifurcations in planar polynomial vector fields.
 
-Hilbert16 is an independent computational mathematics research initiative
-investigating the second part of Hilbert's Sixteenth Problem — whether a
-uniform bound exists on the number of limit cycles of planar polynomial vector
-fields of a given degree. The problem remains open even for quadratic systems
-(degree 2), where only the lower bound H(2) >= 4 is known.
+The second part of the problem asks whether there is a uniform finite bound on the number of limit cycles of planar polynomial systems of a given degree, and how to determine such a bound. The question remains open even for quadratic systems, for which the existence of systems with at least four limit cycles is established.
 
-The project lies at the intersection of:
+**Scope:** the work currently consists of numerical experiments, symbolic calculations and reproductions of known results. No solution of the open problem or improvement of its known bounds is claimed.
 
-- Planar polynomial dynamical systems
-- Limit-cycle theory
-- Symbolic mathematics
-- Rigorous numerical analysis
-- Agentic AI research
-- Computer-assisted mathematical discovery
+## Computational results
 
-Its long-term ambition is to explore whether modern computational methods and
-AI-assisted reasoning can contribute meaningful, verifiable partial results to
-this substantial open problem. It is not an educational exercise; it is an
-exploratory research initiative with serious mathematical objectives.
+### Four limit cycles in a quadratic system
 
-## Human–AI Research Initiative
+The main numerical benchmark reproduces the four-cycle configuration described by Yu and Zeng (2020), equation (13), using the Songling quadratic vector field:
 
-Hilbert16 is an independent computational mathematics research initiative led
-by Andrea Montrone, with research and engineering assistance from NVIDIA
-Nemotron 3.5 Super VL.
+$$
+\begin{aligned}
+\dot{x} &= \lambda x-y-10x^2+(5+\delta)xy+y^2,\\
+\dot{y} &= x+x^2+(-25+8\varepsilon-9\delta)xy.
+\end{aligned}
+$$
 
-The project investigates one of the most enduring open problems in mathematics
-through a combination of human-directed inquiry, AI-assisted reasoning,
-symbolic computation, numerical experimentation, and rigorous mathematical
-verification. Beyond its mathematical objectives, Hilbert16 explores the role
-of open AI models as active instruments of scientific research: generating
-hypotheses, developing computational methods, reproducing published results,
-and supporting the construction of independently verifiable mathematical
-evidence.
+The parameters are $\lambda=-2\times10^{-8}$, $\varepsilon=-10^{-3}$ and $\delta=-10^{-1}$. On the Poincaré section $x=0$, $0<y<1$, $\dot{x}<0$, the computed return map yields the following approximate fixed points and nontrivial Floquet multipliers.
 
-All mathematical claims are evaluated through reproducible computation,
-primary-source verification, and independent scrutiny. AI-generated reasoning
-is treated as a research hypothesis, not as mathematical authority.
+| Cycle | Section coordinate | Period | Multiplier magnitude | Stability (numerical) |
+| --- | ---: | ---: | ---: | --- |
+| LC1 | 0.00345364 | 6.282282 | 1.0000000853 | Unstable |
+| LC2 | 0.00587720 | 6.280360 | 0.9999997349 | Stable |
+| LC3 | 0.03057125 | 6.021859 | 1.0041556297 | Unstable |
+| LC4 | 0.04442714 | 4.678047 | 0.00011699 | Stable |
 
-Hilbert16 is an independent initiative and is not affiliated with, endorsed
-by, or sponsored by NVIDIA.
+![Displacement function of the Poincaré return map and phase portraits for the four numerically reproduced limit cycles.](results/yuzeng_four_cycle_plots.png)
 
-Official model reference: NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16
-(Hugging Face, OpenMDW-1.1 license). Technical report: NVIDIA Nemotron 3.5
-Super and Lightning Technical Report.
+Results use SciPy's DOP853 integrator with relative tolerance $10^{-12}$ and absolute tolerance $10^{-14}$. The near-unity multipliers of LC1 and LC2 make these cycles particularly sensitive to numerical error. The fixed points are numerical approximations, not interval-certified enclosures. The table is rounded from the recorded [numerical output](results/yuzeng_four_cycle.json).
 
-## Mathematical scope
+- [Benchmark parameters and primary-source references](benchmarks/registry.md)
+- [Return-map implementation](src/yuzeng_return_map.py)
+- [Regression tests](tests/test_yuzeng_four_cycle.py)
 
-The project's primary track is **quadratic polynomial vector fields** (Track A
-in the project's original framing). Work to date includes:
+### Additional benchmarks
 
-- Lyapunov (focus) quantities for quadratic weak foci, computed symbolically
-  with exact rational arithmetic and verified numerically.
-- The Shi Songling four-cycle quadratic system, with its parameter
-  transcription audited against primary sources.
-- The Yu–Zeng (2020) four-cycle configuration, numerically reproduced with
-  corrected parameters.
-- Van der Pol and Liénard systems as validated benchmarks.
+| Benchmark | Observed result |
+| --- | --- |
+| Van der Pol oscillator | Stable periodic orbit; period approximately 6.663287 at $\mu=1$ |
+| Liénard system | Supercritical Hopf bifurcation; fitted amplitude exponent 0.4876, compared with the asymptotic prediction 0.5 |
+| Quadratic weak foci | Symbolic focal quantities and exact homological-equation residual checks |
+| Parameter continuation | Four numerical cycles tracked across nine values of $\lambda$ near the Yu–Zeng configuration |
 
-## Current research status
+The individual experiments, their assumptions and their current evidence status are documented in [CLAIMS.md](CLAIMS.md).
 
-| Milestone | Status | Summary |
-|-----------|--------|---------|
-| M1 Van der Pol limit cycle | Complete | Variational-equation Floquet multiplier; tolerance convergence |
-| M2 Liénard Hopf bifurcation | Complete | Supercritical Hopf; amplitude slope 0.4876 (prediction 0.5) |
-| M3 Lyapunov quantities | Complete | Symbolic focal quantities through degree 10, with residual verification |
-| M06.01 Transcription audit | Complete | Yu–Zeng eq. (13): lambda = -2/10^8, not -1/108 |
-| M06.02 Four-cycle reproduction | Complete | Four return-map fixed points on section x=0, dx/dt<0 |
-| M06.03 Shared infrastructure | Complete | Generic return-map module (return_map_core.py) |
-| M06.04 Symbolic qualification | Complete | Authoritative symbolic implementation; residual + homological-equation verification; c3 = pi*C4 verified |
-| M06.05 Arbitrary-precision backend | Done | mpmath arbitrary-precision backend (dps=30); double-precision fixed points confirmed (residuals ~1e-10) |
-| M06.06 Validated integration | Done (PoC) | Interval enclosure step (mpmath.iv); CAPD unavailable, documented honestly |
-| M06.07 Interval certification | BLOCKED/documented | Not certified; honest gaps documented (CAPD/Taylor models needed) |
-| M06.08 Research roadmap | Done | Roadmap + lambda continuation experiment; all 4 cycles tracked across 9 lambdas |
-| M4 Shi 4-cycle system | Partial | Parameters located; double precision cannot reach Shi's regime |
-| M5 Cubic multi-cycle | Blocked | No exact simulatable parameters located in accessible literature |
+## Research software
 
-## Selected verified computational results
+| Area | Implementation | Status |
+| --- | --- | --- |
+| Poincaré return maps | [Numerical infrastructure](src/return_map_core.py) | Implemented |
+| Periodic-orbit benchmarks | [Van der Pol](src/van_der_pol_return_map.py), [Liénard](src/lienard_hopf.py), [Yu–Zeng](src/yuzeng_return_map.py) | Numerically reproduced |
+| Symbolic focal quantities | [Exact-arithmetic implementation](symbolic/lyapunov_qualified.py) | Symbolic checks implemented |
+| Higher-precision integration | [mpmath backend](src/return_map_arb.py) | Experimental; further error-control and precision qualification needed |
+| Validated numerics | [Interval enclosure prototype](certification/validated_ivp.py), [certification attempt](certification/interval_certification_attempt.py) | Proof of concept; not certified |
+| Songling's original small-scale configuration | [Implementation](src/milestone4_shi.py) | Partial; requires suitable high-precision methods |
+| Continuation | [Parameter experiment](research/continuation_lambda.py) | Exploratory |
+| Cubic multi-cycle benchmarks | [Literature notes](notes/milestone5-notes.md) | Open |
 
-### Yu–Zeng (2020) four-cycle system
+The project distinguishes exact symbolic identities, numerical observations, certified statements and conjectures. Computational failures and unresolved questions remain in the repository so that the limitations of each experiment are visible.
 
-Section: x = 0, 0 < y < 1, dx/dt < 0. Parameters:
-lambda = -2/10^8, epsilon = -1/1000, delta = -1/10.
+## Reproducing the experiments
 
-| Cycle | Section y* | Period T | |multiplier| | stable |
-|-------|------------|----------|-------------|--------|
-| LC1 | 0.00345363583942 | 6.2822820860 | 1.0000000853 | No |
-| LC2 | 0.005877200559 | 6.2803599568 | 0.9999997349 | Yes |
-| LC3 | 0.030571249403 | 6.0218589654 | 1.0041556297 | No |
-| LC4 | 0.044427142099 | 4.6780466742 | 1.1699e-04 | Yes |
-
-Integrator: scipy DOP853, rtol=1e-12, atol=1e-14. Tolerance convergence and
-solver cross-validation (DOP853, LSODA) confirmed. Nine regression tests pass.
-
-![Four-cycle displacement function and phase portraits for the Yu–Zeng
-(2020) quadratic system on the section x=0, dx/dt<0. Four return-map fixed
-points (LC1–LC4) are reproduced with tolerance-converged coordinates and
-Floquet multipliers. Certification status: NUMERICALLY REPRODUCED — not
-interval certified.](results/yuzeng_four_cycle_plots.png)
-
-### Liénard Hopf bifurcation
-
-System: x' = y - x^3/3 + mu*x, y' = -x. Amplitude scaling fit A = C * mu^slope
-gives slope = 0.4876 (Hopf prediction 0.5) for mu > 0. No cycle for mu < 0;
-stable cycle for mu > 0.
-
-## Research methodology
-
-The project follows an eight-step workflow:
-
-1. **Formulation** — a mathematical question is formulated by the human lead.
-2. **AI-assisted hypothesis generation** — Nemotron suggests approaches,
-   literature, and implementations.
-3. **Primary-source verification** — all literature values are checked against
-   rendered equations in the original publication (not extracted text).
-4. **Implementation** — symbolic or numerical code is written, with exact
-   rational arithmetic where applicable.
-5. **Independent computational reproduction** — results are reproduced with
-   recorded tolerances and solver configurations.
-6. **Adversarial mathematical review** — apparently novel results are
-   scrutinized for artifacts and transcription errors.
-7. **Rigorous certification** — where applicable, interval arithmetic or
-   validated numerics elevate results to INTERVAL CERTIFIED.
-8. **Publication of reproducible evidence** — code, data, and claims are
-   committed with full traceability.
-
-Claims are tagged: KNOWN / EXACTLY VERIFIED / NUMERICALLY REPRODUCED /
-INTERVAL CERTIFIED / CONJECTURE / UNVERIFIED / REFUTED / BLOCKED.
-
-Negative results and blocked milestones are preserved, not deleted.
-
-## Repository structure
-
-```
-src/          - Computation modules
-benchmarks/   - Exact parameter registry (benchmark registry.md)
-certification/ - Validated/interval computation (pending)
-symbolic/     - Symbolic mathematics (Lyapunov quantities, etc.)
-research/     - Original research experiments (pending)
-tests/        - Regression tests
-results/      - Numerical output (JSON, PNG)
-notes/        - Per-milestone notes and open gaps
-```
-
-Key files:
-
-- `LICENSE` — GPL-3.0-or-later (project software)
-- `LICENSE-DOCS` — CC BY 4.0 (project documentation)
-- `CITATION.cff` — citation metadata
-- `AI_RESEARCH.md` — AI research methodology and transparency
-- `THIRD_PARTY_NOTICES.md` — third-party licensing audit
-- `CONTRIBUTING.md` — contribution standards
-- `CLAIMS.md` — claims ledger with traceable evidence
-- `benchmarks/registry.md` — exact parameter benchmark registry
-
-## Installation and reproducibility
+From the repository root, using Python and a clean virtual environment:
 
 ```bash
-pip install -r requirements.txt
-python src/yuzeng_return_map.py      # M06.02 four-cycle reproduction
-python src/van_der_pol_return_map.py # M1
-python src/lienard_hopf.py           # M2
-python src/milestone3_verify.py      # M3
-python -m pytest tests/              # all tests
+python -m venv .venv
+# Activate the virtual environment before installing dependencies.
+python -m pip install -r requirements.txt
+python -m pip install mpmath
+
+python src/van_der_pol_return_map.py
+python src/lienard_hopf.py
+python src/milestone3_verify.py
+python src/yuzeng_return_map.py
+python -m pytest tests/
 ```
 
-requirements.txt pins numpy, scipy, matplotlib, sympy, pytest. Integration
-tolerances, solvers, and maximum step sizes are recorded with every numerical
-result.
+The Python dependencies are currently unpinned. Record Python and package versions when reproducing numerical results. Solver settings and benchmark parameters are described in the implementations, result files and claims ledger.
 
-## Research roadmap
+The [arbitrary-precision experiment](src/return_map_arb.py) and [interval prototype](certification/validated_ivp.py) are separate experimental components; neither constitutes a validated ODE integrator.
 
-Once the benchmark infrastructure is trustworthy, the project will
-investigate:
+## Repository layout
 
-- Quadratic systems near known four-cycle configurations
-- Bifurcation continuation of stable and unstable cycles
-- Saddle-node and homoclinic bifurcations of periodic orbits
-- Global separatrix configurations and Poincaré compactification
-- Near-Hamiltonian perturbations and Melnikov functions
-- Abelian integrals and Picard–Fuchs equations
-- Constructive lower-bound methods
-
-The objectives H(2) >= 5 and H(2) <= 4 are legitimate long-term research
-targets, but neither is represented as an expected outcome. No blind,
-computationally expensive random search is undertaken before the mathematical
-infrastructure is qualified.
-
-## Academic citation
-
-```
-@software{montrone2026hilbert16,
-  author    = {Andrea Montrone},
-  title     = {Hilbert16 — Computational Mathematics and AI-Assisted Research on
-               Hilbert's Sixteenth Problem},
-  year      = {2026},
-  url       = {https://github.com/montronedsp/hilbert16},
-  version   = {0.1.0}
-}
+```text
+src/            Numerical computation and benchmark implementations
+symbolic/       Symbolic calculations and exact-arithmetic checks
+benchmarks/     Benchmark definitions and parameter provenance
+certification/  Experimental interval methods
+research/       Exploratory studies and research roadmap
+results/        Recorded numerical results and figures
+tests/          Regression tests
+notes/          Research notes and unresolved issues
 ```
 
-Or use `CITATION.cff` for citation-file-format-compatible metadata.
+## Next steps
 
-## Contributions
+The [research roadmap](research/roadmap.md) prioritizes:
 
-Contributions are welcome. See `CONTRIBUTING.md` for standards. There is no
-CLA or copyright assignment requirement. AI assistance must be disclosed but
-is not listed as authorship.
+- Improving error control for small or nearly neutral limit cycles.
+- Reproducing results using higher-precision and validated numerical methods.
+- Continuing periodic orbits near established quadratic configurations.
+- Investigating bifurcations, local focal quantities and near-Hamiltonian perturbations.
 
-## Licensing and acknowledgments
+A central methodological goal is to establish reliable numerical infrastructure before drawing conclusions about previously unexplored systems.
 
-- Original software: GNU GPL v3.0 or later (`LICENSE`)
-- Original documentation and figures: CC BY 4.0 (`LICENSE-DOCS`)
-- Third-party materials: their respective original licenses
-  (`THIRD_PARTY_NOTICES.md`)
+## Selected references
 
-Hilbert16 uses AI-assisted reasoning (NVIDIA Nemotron 3.5 Super VL) as a
-research tool. AI-generated reasoning is treated as a hypothesis, not
-mathematical authority. The project is independent and not affiliated with
-NVIDIA.
+- Shi Songling (1980), *A concrete example of the existence of four limit cycles for plane quadratic systems*, Scientia Sinica 23(2), 153–158.
+- Pei Yu and Yanni Zeng (2020), *Visualization of Four Limit Cycles in Near-Integrable Quadratic Polynomial Systems*, International Journal of Bifurcation and Chaos 30(15), 2050236. [DOI](https://doi.org/10.1142/S0218127420502363) · [Preprint](https://arxiv.org/abs/2002.09987)
+- Zbigniew Galias and Warwick Tucker (2022), *The Songling system has exactly four limit cycles*, Applied Mathematics and Computation 415, 126691. [DOI](https://doi.org/10.1016/j.amc.2021.126691)
 
-No GitHub Actions are used. Commits use the `montronedsp` author identity
-without AI co-author metadata.
+See the [benchmark registry](benchmarks/registry.md) for additional citations, parameter sets and provenance.
+
+## Research transparency
+
+AI tools, including [NVIDIA Nemotron 3.5 Super VL](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16), have assisted with literature exploration, implementation and research workflows. Their outputs are treated as suggestions requiring mathematical and computational verification, not as evidence or authority. The project is independently maintained and is not affiliated with or endorsed by NVIDIA.
+
+See [AI_RESEARCH.md](AI_RESEARCH.md) for the disclosure and verification methodology, and [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines. Corrections, reproducibility reports and mathematically grounded contributions are welcome.
+
+## Citation and licensing
+
+Citation metadata is available in [CITATION.cff](CITATION.cff). When referring to a particular computation, please also identify the relevant repository revision and benchmark.
+
+- Software: [GNU GPL v3.0 or later](LICENSE).
+- Original documentation and figures: [CC BY 4.0](LICENSE-DOCS).
+- Third-party materials: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
