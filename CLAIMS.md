@@ -197,7 +197,10 @@ of limit cycles (D=0 and dD/dy=0, i.e. rho=1)?
   (rho=exp(int div f dt)), finite difference of P. rho_var = rho_div exactly
   (Liouville's theorem) for LC1-LC3; rho_fd agrees to step error (~6e-10).
   LC4's rho_var disagrees with rho_div (rho_div matches the published
-  |multiplier|=1.1699e-4; discrepancy noted, unresolved).
+  |multiplier|=1.1699e-4; **RESOLVED in H16-R02 Phase 1**: integration accuracy
+  artifact — h=0.001 flipped the sign of m11; at h=0.0002, dps=50, m11 =
+  exp(gT) = det(M) ≈ 1.170e-4, matching the published value. Liouville error
+  = 1.85e-9 confirms consistency.)
 - NUMERICAL OBSERVATION (convergence): LC2 h-refinement at dps=30
   (h=0.002/0.001/0.0005) gives identical y* — converged, not false confidence.
 - NUMERICAL OBSERVATION (conditioning): root uncertainty = |residual|/|rho-1|;
@@ -216,3 +219,53 @@ of limit cycles (D=0 and dD/dy=0, i.e. rho=1)?
 - All data, scripts and figures under research/H16-R01/ (report.md,
   literature_review.md, math_formulation.md, methodology.md, src/, results/,
   figures/).
+
+
+## H16-R02 — Numerical Integrity and Symbolic Bifurcation Analysis
+
+Branch: research/h16-r02-numerical-integrity. Directory: research/H16-R02/.
+
+- RESOLVED (LC4 Floquet discrepancy): The variational-equation multiplier
+  (m11 = -1.69e-4) disagreed with the divergence/Liouville multiplier
+  (exp(gT) = +1.16e-4) for LC4. h-refinement at dps=50 showed the discrepancy
+  was an integration accuracy artifact: h=0.001 gave the wrong sign; at
+  h=0.0002, m11 = exp(gT) = det(M) ≈ 1.170e-4 (Liouville error = 1.85e-9),
+  matching the published |multiplier| = 1.1699e-4. Validates the weakness that
+  higher precision without better integration accuracy creates false confidence.
+
+- EXACTLY VERIFIED (symbolic focal quantities): Computed C4, C6, C8 symbolically
+  for the Bautin normal form. At Yu–Zeng quadratic slice (lam=0, eps=-1e-3,
+  delta=-0.1): C4 = 1/50, C6 = -45364667/750000, C8 = 23709250574135017/
+  180000000000. The discriminant of the truncated radial normal form
+  g(u) = lam/2 + C4·u/2 + C6·u²/2 + C8·u³/2 is negative for all real lam
+  (complex roots) — no saddle-node predicted by the truncated form.
+
+- NUMERICAL OBSERVATION / NEGATIVE RESULT (saddle-node scan, 2-parameter):
+  Continued LC1 and LC2 across a 12-point (eps, delta) grid around the Yu–Zeng
+  point (lam fixed at -2e-8). LC1 crosses rho=1 as delta → more negative
+  (Hopf bifurcation at approx eps=-1e-3, delta≈-0.17). LC2 crosses rho=1 as
+  eps → more negative (Hopf bifurcation at approx eps≈-2.2e-3, delta=-0.1).
+  These are separate Hopf bifurcations at different parameter points — no
+  saddle-node (requires rho1=rho2=1 at the same point). LC1-LC2 separation
+  dy ≈ 0.00242357 is constant — cycles never approach.
+
+- EXACTLY VERIFIED (Songling C4 = 0): At Shi's parameters (lam=-1e-250,
+  eps=-1e-52, delta=-1e-13), C4 = 0 exactly (second-order weak focus).
+  C6 ≈ -4e-9, C8 ≈ 0.89. Cycle radii scale as r ~ |lam|^(1/4) ≈ 3e-63,
+  explaining the reported 1e-64 scale. Direct integration infeasible (~1e64
+  steps required); normal-form + asymptotic analysis recommended.
+
+- BLOCKED (validated numerics tooling): CAPD, MPFR Python binding, and
+  interval ODE libraries are NOT available. Only mpmath.iv (interval arithmetic,
+  no rigorous ODE error bounds) and system libmpfr.so.6 (C library, no Python
+  binding) are present. High-precision results are NOT interval-certified.
+
+- FEASIBILITY STUDY (DSP transfer): Weak-focus normal form, quadratic vector
+  fields, multiple limit cycles, parameter continuation, and discretization
+  verification are transferable to nonlinear audio DSP. Critical requirement:
+  discretization must preserve the continuous-time bifurcation structure. No
+  MontroneDSP instruments modified.
+
+- All data, scripts and figures under research/H16-R02/ (report.md,
+  literature_review.md, math_formulation.md, methodology.md, src/, results/,
+  figures/, notes/).

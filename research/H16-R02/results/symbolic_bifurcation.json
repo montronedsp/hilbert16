@@ -1,0 +1,58 @@
+{
+  "parameter": {
+    "lam": "-2 / 10^8",
+    "eps": "-1 / 1000",
+    "delta": "-1 / 10",
+    "dps": 30,
+    "note": "Symbolic computation at dps=30 (exact rational arithmetic)"
+  },
+  "focal_quantities": {
+    "C4": "(a02*a11 + 2*a02*b02 + a11*a20 - 2*a20*b20 - b02*b11 - b11*b20) / 4",
+    "C4_terms": 6,
+    "C6_terms": 56,
+    "C8_terms": 212
+  },
+  "yz_quadratic_slice": {
+    "description": "lam=0, eps=-1/100, delta=-1/10; P=-10*x^2+(5+delta)*x*y+y^2, Q=x^2+(-25+8*eps-9*delta)*x*y",
+    "C4": "1/50",
+    "C4_decimal": "0.02",
+    "C6": "-45364667/750000",
+    "C6_decimal": "-60.486222666...",
+    "C8": "23709250574135017/180000000000",
+    "C8_decimal": "131.718058745..."
+  },
+  "radial_dynamics": {
+    "description": "Averaged radial dynamics dr/dt = r*(a_0 + C4*r^2/2 + C6*r^4/2 + C8*r^6/2 + ...) with u=r^2, a_0 = lam/2",
+    "g_u_symbolic": "lam/2 + C4*u/2 + C6*u^2/2 + C8*u^3/2",
+    "g_u_yz": "lam/2 + u/100 - 45364667*u^2/1500000 + 23709250574135017*u^3/360000000000",
+    "g_u_yz_decimal": "lam/2 + 0.01*u - 30.2462*u^2 + 65.8590*u^3",
+    "coefficients": {
+        "a_3 (u^3)": "23709250574135017/360000000000",
+        "a_2 (u^2)": "-45364667/1500000",
+        "a_1 (u)": "1/100",
+        "a_0 (const)": "lam/2"
+    }
+  },
+  "discriminant": {
+    "description": "Discriminant of cubic g(u) (saddle-node condition: disc = 0 for double root)",
+    "discriminant_lam": "-(5059157065084094699209659710312601*lam^2 + 21416297648299381389671152000*lam + 29716681970018805120000) / 172800000000000000000000",
+    "candidate_lam_roots": [
+      "complex (involving sqrt(315706640744387)*I)",
+      "complex (involving sqrt(315706640744387)*I)"
+    ],
+    "disc_at_lam_yz": "negative",
+    "sign_at_lam_yz": "negative",
+    "interpretation": "Discriminant < 0 => cubic g(u) has one real root and two complex roots => NO double root => NO saddle-node of limit cycles in the truncated normal form"
+  },
+  "direction_analysis": {
+    "d_disc_d_eps_yz": "0",
+    "d_disc_d_delta_yz": "0",
+    "interpretation": "Discriminant is stationary w.r.t. eps and delta at YZ point (to first order). Saddle-node requires changing lam (but discriminant roots are complex) OR second-order changes in eps/delta OR coupled multi-parameter variations."
+  },
+  "conclusion": {
+    "saddle_node_possible": false,
+    "reason": "Discriminant of truncated normal form is negative for all real lam (complex roots), and negative at lam=-2e-8. The normal form predicts no saddle-node of limit cycles near the YZ configuration.",
+    "numerical_consistency": "Consistent with H16-R01 numerical result: no saddle-node detected for lambda in [-2e-8, -1.8e-8].",
+    "guidance_for_phase_3": "Explore 2-parameter variations in (eps, delta) rather than lam alone, since discriminant is stationary in eps/delta at YZ point. Multi-parameter coupled variations needed to reach disc=0."
+  }
+}

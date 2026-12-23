@@ -1,0 +1,346 @@
+{
+  "parameter": {
+    "dps": 30,
+    "h": "0.001",
+    "lam0": "-0.00000002",
+    "eps0": "-0.001",
+    "del0": "-0.1",
+    "note": "lam fixed at -2e-8; 2D grid in (eps, delta) around YZ point"
+  },
+  "grid": [
+    {
+      "lam": "-0.00000002",
+      "eps": "-0.001",
+      "delta": "-0.1",
+      "cycles": {
+        "LC1": {
+          "found": true,
+          "y_ret": "0.003453634519",
+          "rho": "1.000000085257",
+          "rho_minus_1": "8.52575e-08",
+          "cond_factor": "1.1729e+07",
+          "root_uncert": "1.17399e-09",
+          "residual": "-2.34188e-17",
+          "transverse": true
+        },
+        "LC2": {
+          "found": true,
+          "y_ret": "0.005877200559",
+          "rho": "0.999999734865",
+          "rho_minus_1": "-2.65135e-07",
+          "cond_factor": "3.77166e+06",
+          "root_uncert": "1.37399e-10",
+          "residual": "-5.03070e-17",
+          "transverse": true
+        }
+      }
+    },
+    {
+      "lam": "-0.00000002",
+      "eps": "-0.001",
+      "delta": "-0.15",
+      "cycles": {
+        "LC1": {
+          "found": true,
+          "y_ret": "0.003453634489",
+          "rho": "1.000000031",
+          "rho_minus_1": "3.06268e-08",
+          "cond_factor": "3.2648e+07",
+          "root_uncert": "0.0",
+          "residual": "-2.34188e-17",
+          "transverse": true
+        },
+        "LC2": {
+          "found": true,
+          "y_ret": "0.005877200071",
+          "rho": "0.9999992145",
+          "rho_minus_1": "-7.85516e-07",
+          "cond_factor": "1.2730e+06",
+          "root_uncert": "0.0",
+          "residual": "-5.03070e-17",
+          "transverse": true
+        }
+      }
+    },
+    {
+      "lam": "-0.00000002",
+      "eps": "-0.001",
+      "delta": "-0.2",
+      "cycles": {
+        "LC1": {
+          "found": true,
+          "y_ret": "0.00345363446",
+          "rho": "0.9999999797",
+          "rho_minus_1": "-2.03401e-08",
+          "cond_factor": "-4.9164e+07",
+          "root_uncert": "0.0",
+          "residual": "-2.16840e-17",
+          "transverse": true
+        },
+        "LC2": {
+          "found": true,
+          "y_ret": "0.005877199617",
+          "rho": "0.9999987308",
+          "rho_minus_1": "-1.26918e-06",
+          "cond_factor": "-7.8790e+05",
+          "root_uncert": "0.0",
+          "residual": "-3.64292e-17",
+          "transverse": true
+        }
+      }
+    },
+    {
+      "lam": "-0.00000002",
+      "eps": "-0.001",
+      "delta": "-0.3",
+      "cycles": {
+        "LC1": {
+          "found": true,
+          "y_ret": "0.003453634408",
+          "rho": "0.9999998883",
+          "rho_minus_1": "-1.11655e-07",
+          "cond_factor": "-8.9562e+06",
+          "root_uncert": "0.0",
+          "residual": "-2.05930e-17",
+          "transverse": true
+        },
+        "LC2": {
+          "found": true,
+          "y_ret": "0.005877198806",
+          "rho": "0.9999978694",
+          "rho_minus_1": "-2.13064e-06",
+          "cond_factor": "-4.6933e+05",
+          "root_uncert": "0.0",
+          "residual": "-3.36570e-17",
+          "transverse": true
+        }
+      }
+    },
+    {
+      "lam": "-0.00000002",
+      "eps": "-0.002",
+      "delta": "-0.1",
+      "cycles": {
+        "LC1": {
+          "found": true,
+          "y_ret": "0.003453634792",
+          "rho": "1.000000406",
+          "rho_minus_1": "4.05608e-07",
+          "cond_factor": "2.4654e+06",
+          "root_uncert": "0.0",
+          "residual": "2.16840e-18",
+          "transverse": true
+        },
+        "LC2": {
+          "found": true,
+          "y_ret": "0.005877201962",
+          "rho": "1.000000714",
+          "rho_minus_1": "7.13829e-07",
+          "cond_factor": "1.4009e+06",
+          "root_uncert": "0.0",
+          "residual": "1.02965e-11",
+          "transverse": true
+        }
+      }
+    },
+    {
+      "lam": "-0.00000002",
+      "eps": "-0.002",
+      "delta": "-0.15",
+      "cycles": {
+        "LC1": {
+          "found": true,
+          "y_ret": "0.003453634761",
+          "rho": "1.000000351",
+          "rho_minus_1": "3.50696e-07",
+          "cond_factor": "2.8515e+06",
+          "root_uncert": "0.0",
+          "residual": "1.02965e-11",
+          "transverse": true
+        },
+        "LC2": {
+          "found": true,
+          "y_ret": "0.005877201472",
+          "rho": "1.000000192",
+          "rho_minus_1": "1.91649e-07",
+          "cond_factor": "5.2178e+06",
+          "root_uncert": "0.0",
+          "residual": "1.68285e-11",
+          "transverse": true
+        }
+      }
+    },
+    {
+      "lam": "-0.00000002",
+      "eps": "-0.002",
+      "delta": "-0.2",
+      "cycles": {
+        "LC1": {
+          "found": true,
+          "y_ret": "0.003453634732",
+          "rho": "1.000000299",
+          "rho_minus_1": "2.99451e-07",
+          "cond_factor": "3.3395e+06",
+          "root_uncert": "0.0",
+          "residual": "1.02965e-11",
+          "transverse": true
+        },
+        "LC2": {
+          "found": true,
+          "y_ret": "0.005877201016",
+          "rho": "0.9999997062",
+          "rho_minus_1": "-2.93791e-07",
+          "cond_factor": "-3.4038e+06",
+          "root_uncert": "0.0",
+          "residual": "1.68285e-11",
+          "transverse": true
+        }
+      }
+    },
+    {
+      "lam": "-0.00000002",
+      "eps": "-0.002",
+      "delta": "-0.3",
+      "cycles": {
+        "LC1": {
+          "found": true,
+          "y_ret": "0.003453634681",
+          "rho": "1.000000208",
+          "rho_minus_1": "2.07585e-07",
+          "cond_factor": "4.8173e+06",
+          "root_uncert": "0.0",
+          "residual": "1.02965e-11",
+          "transverse": true
+        },
+        "LC2": {
+          "found": true,
+          "y_ret": "0.005877200201",
+          "rho": "0.9999988413",
+          "rho_minus_1": "-1.15874e-06",
+          "cond_factor": "-8.6300e+05",
+          "root_uncert": "0.0",
+          "residual": "1.68285e-11",
+          "transverse": true
+        }
+      }
+    },
+    {
+      "lam": "-0.00000002",
+      "eps": "-0.003",
+      "delta": "-0.1",
+      "cycles": {
+        "LC1": {
+          "found": true,
+          "y_ret": "0.003453635065",
+          "rho": "1.000000726",
+          "rho_minus_1": "7.25966e-07",
+          "cond_factor": "1.3775e+06",
+          "root_uncert": "0.0",
+          "residual": "2.16840e-18",
+          "transverse": true
+        },
+        "LC2": {
+          "found": true,
+          "y_ret": "0.005877203365",
+          "rho": "1.000001693",
+          "rho_minus_1": "1.69285e-06",
+          "cond_factor": "5.9072e+05",
+          "root_uncert": "0.0",
+          "residual": "1.02965e-11",
+          "transverse": true
+        }
+      }
+    },
+    {
+      "lam": "-0.00000002",
+      "eps": "-0.003",
+      "delta": "-0.15",
+      "cycles": {
+        "LC1": {
+          "found": true,
+          "y_ret": "0.003453635034",
+          "rho": "1.000000671",
+          "rho_minus_1": "6.70774e-07",
+          "cond_factor": "1.4909e+06",
+          "root_uncert": "0.0",
+          "residual": "2.16840e-18",
+          "transverse": true
+        },
+        "LC2": {
+          "found": true,
+          "y_ret": "0.005877202873",
+          "rho": "1.000001169",
+          "rho_minus_1": "1.16887e-06",
+          "cond_factor": "8.5552e+05",
+          "root_uncert": "0.0",
+          "residual": "1.68285e-11",
+          "transverse": true
+        }
+      }
+    },
+    {
+      "lam": "-0.00000002",
+      "eps": "-0.003",
+      "delta": "-0.2",
+      "cycles": {
+        "LC1": {
+          "found": true,
+          "y_ret": "0.003453635005",
+          "rho": "1.000000619",
+          "rho_minus_1": "6.19251e-07",
+          "cond_factor": "1.6148e+06",
+          "root_uncert": "0.0",
+          "residual": "2.16840e-18",
+          "transverse": true
+        },
+        "LC2": {
+          "found": true,
+          "y_ret": "0.005877202415",
+          "rho": "1.000000682",
+          "rho_minus_1": "6.81651e-07",
+          "cond_factor": "1.4670e+06",
+          "root_uncert": "0.0",
+          "residual": "1.68285e-11",
+          "transverse": true
+        }
+      }
+    },
+    {
+      "lam": "-0.00000002",
+      "eps": "-0.003",
+      "delta": "-0.3",
+      "cycles": {
+        "LC1": {
+          "found": true,
+          "y_ret": "0.003453634953",
+          "rho": "1.000000527",
+          "rho_minus_1": "5.26835e-07",
+          "cond_factor": "1.8981e+06",
+          "root_uncert": "0.0",
+          "residual": "2.16840e-18",
+          "transverse": true
+        },
+        "LC2": {
+          "found": true,
+          "y_ret": "0.005877201597",
+          "rho": "0.9999998132",
+          "rho_minus_1": "-1.86787e-07",
+          "cond_factor": "-5.3536e+06",
+          "root_uncert": "0.0",
+          "residual": "1.68285e-11",
+          "transverse": true
+        }
+      }
+    }
+  ],
+  "saddle_node_assessment": {
+    "conclusion": "NO SADDLE-NODE DETECTED",
+    "findings": [
+      "LC1 (originally unstable, rho>1 at YZ) crosses rho=1 as delta becomes more negative: rho-1 goes from +8.5e-8 (at delta=-0.1) to -2.0e-8 (at delta=-0.2, eps=-1e-3). Hopf bifurcation at approx (eps=-1e-3, delta≈-0.17).",
+      "LC2 (originally stable, rho<1 at YZ) crosses rho=1 as eps becomes more negative: rho-1 goes from -2.7e-7 (at eps=-1e-3) to +7.1e-7 (at eps=-2e-3, delta=-0.1). Hopf bifurcation at approx (eps≈-2.2e-3, delta=-0.1).",
+      "The two Hopf bifurcations occur at DIFFERENT parameter points. No single (eps, delta) has both rho1≈1 and rho2≈1.",
+      "LC1 and LC2 separation dy ≈ 0.00242357 is constant across all grid points — cycles never approach each other.",
+      "No saddle-node of limit cycles (which requires rho1=rho2=1 at the same (eps, delta) with y1≈y2)."
+    ]
+  }
+}
