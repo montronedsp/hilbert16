@@ -180,3 +180,39 @@ System: x' = y - x^3/3 + mu*x,  y' = -x (F(x) = x^3/3 - mu*x).
 - UNVERIFIED: Claimed but not yet checked.
 - REFUTED: Shown to be incorrect.
 - BLOCKED: Cannot proceed due to missing information or technical obstacle.
+
+
+## H16-R01 — Computational Research on Quadratic Limit Cycles
+
+Branch: research/h16-r01-bifurcation. Directory: research/H16-R01/.
+Research question: does varying lambda (eps=-1e-3, delta=-0.1 fixed) cause the
+Yu–Zeng (2020) cycles LC1 (rho>1) and LC2 (rho<1) to collide in a saddle-node
+of limit cycles (D=0 and dD/dy=0, i.e. rho=1)?
+
+- NUMERICALLY REPRODUCED: four Yu–Zeng cycles on section x=0, dx/dt<0, with
+  corrected parameters lambda=-2e-8, epsilon=-1e-3, delta=-0.1 (LC1..LC4 as
+  tabulated in M06.02).
+- REPRODUCED (independent Floquet verification): multiplier rho computed three
+  ways — variational equation (dP/dy0=m11), divergence/Liouville
+  (rho=exp(int div f dt)), finite difference of P. rho_var = rho_div exactly
+  (Liouville's theorem) for LC1-LC3; rho_fd agrees to step error (~6e-10).
+  LC4's rho_var disagrees with rho_div (rho_div matches the published
+  |multiplier|=1.1699e-4; discrepancy noted, unresolved).
+- NUMERICAL OBSERVATION (convergence): LC2 h-refinement at dps=30
+  (h=0.002/0.001/0.0005) gives identical y* — converged, not false confidence.
+- NUMERICAL OBSERVATION (conditioning): root uncertainty = |residual|/|rho-1|;
+  LC1 cond=1.17e7 (root_uncert 1.18e-9), LC2 cond=3.77e6 (root_uncert 1.37e-10).
+- NUMERICAL OBSERVATION / NEGATIVE RESULT (saddle-node scan, lambda in
+  [-2e-8, -1.8e-8]): LC1 rho-1 increases (+8.53e-8 -> +9.09e-8, AWAY from 1);
+  LC2 rho-1 increases toward 0 (-2.65e-7 -> -2.60e-7, toward 1 from below);
+  dy stays ~2.4e-3 (no collision). They require opposite lambda directions to
+  reach rho=1. NO saddle-node detected; hypothesis not supported.
+- NOVELTY UNESTABLISHED: no candidate saddle-node parameter value was found,
+  so there is nothing to novelty-check. No result is presented as a novel
+  advance on Hilbert's sixteenth problem (no-fabrication rule).
+- BLOCKED: rigorous interval certification (CAPD/MPFR validated integrators
+  unavailable; see Galias & Tucker 2022 precedent). Results are high-precision
+  floating-point, not interval-certified.
+- All data, scripts and figures under research/H16-R01/ (report.md,
+  literature_review.md, math_formulation.md, methodology.md, src/, results/,
+  figures/).
