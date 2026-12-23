@@ -139,17 +139,22 @@ def test_tolerance_convergence_lc1():
 
 
 def test_solver_cross_validation_lc4():
-    """LC4 should be found by multiple solvers."""
+    """LC4 must be found AND agree between DOP853 and LSODA."""
     y_star = EXPECTED["LC4"]["y"]
-    # Manual cross-validation: try DOP853 and LSODA
-    found_count = 0
+    results = {}
     for method in ["DOP853", "LSODA"]:
         try:
             y_ret, T, dPdy0, info = first_return_x0(
                 y_star, LAM, EPS, DEL,
                 method=method, t_max=100.0)
             if y_ret is not None:
-                found_count += 1
+                results[method] = (y_ret, T, dPdy0)
         except Exception:
             pass
-    assert found_count >= 1, "LC4 not found by any solver"
+    # Both independent solvers must find the cycle.
+    assert set(results) == {"DOP853", "LSODA"}, \
+        f"LC4 not found by both solvers: {set(results)}"
+    (y1, T1, m1), (y2, T2, m2) = results["DOP853"], results["LSODA"]
+    # Results must agree (independent formulations of the same IVP).
+    assert abs(y1 - y2) < 1e-8, f"DOP853/LSODA y* disagree: {y1} vs {y2}"
+    assert abs(T1 - T2) < 1e-6, f"DOP853/LSODA T disagree: {T1} vs {T2}"

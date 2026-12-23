@@ -37,20 +37,50 @@ RESULTS = os.path.join(ROOT, "results")
 os.makedirs(RESULTS, exist_ok=True)
 
 # Exact parameters (Yu–Zeng 2020, eq. 13, verified from primary source PDF)
-LAM = mp.mpf('-0.00000002')   # -2 / 10^8
-EPS = mp.mpf('-0.001')        # -1 / 1000
-DEL = mp.mpf('-0.1')          # -1 / 10
+# These are the DECIMAL STRING values; mpmath constants are created lazily at
+# the requested working precision via parameters(dps) (see below). Creating
+# them at import time would lock them to mpmath's default precision (15 digits)
+# and silently cap every higher-dps computation (weakness 1).
+PARAM_STRS = {
+    "lam": "-0.00000002",   # -2 / 10^8
+    "eps": "-0.001",        # -1 / 1000
+    "del": "-0.1",          # -1 / 10
+}
 
-TEN = mp.mpf(10)
-FIVE = mp.mpf(5)
-M25 = mp.mpf(-25)
-M9 = mp.mpf(-9)
+_param_cache = {}
 
 
-def rhs(t, s):
-    x, y = s
-    return [LAM * x - y - TEN * x * x + (FIVE + DEL) * x * y + y * y,
-            x + x * x + (M25 + 8 * EPS + M9 * DEL) * x * y]
+def parameters(dps):
+    """Return (LAM, EPS, DEL, TEN, FIVE, M25, M9) as mp.mpf at precision dps.
+
+    Constants are created on first use at the requested precision and cached
+    per dps, so a dps=30 computation genuinely uses 30-digit parameters rather
+    than 15-digit import-time constants (weakness 1).
+    """
+    dps = int(dps)
+    if dps in _param_cache:
+        return _param_cache[dps]
+    with mp.workdps(dps):
+        LAM = mp.mpf(PARAM_STRS["lam"])
+        EPS = mp.mpf(PARAM_STRS["eps"])
+        DEL = mp.mpf(PARAM_STRS["del"])
+        TEN = mp.mpf(10)
+        FIVE = mp.mpf(5)
+        M25 = mp.mpf(-25)
+        M9 = mp.mpf(-9)
+    _param_cache[dps] = (LAM, EPS, DEL, TEN, FIVE, M25, M9)
+    return _param_cache[dps]
+
+
+def rhs_factory(dps):
+    """Build the vector-field RHS closure with parameters at precision dps."""
+    LAM, EPS, DEL, TEN, FIVE, M25, M9 = parameters(dps)
+
+    def rhs(t, s):
+        x, y = s
+        return [LAM * x - y - TEN * x * x + (FIVE + DEL) * x * y + y * y,
+                x + x * x + (M25 + 8 * EPS + M9 * DEL) * x * y]
+    return rhs
 
 
 def rk4_step(f, t, s, h):
@@ -77,6 +107,7 @@ def integrate_and_store(y0, dps, h, t_max):
     y0 = mp.mpf(y0)
     h = mp.mpf(h)
     t_max = mp.mpf(t_max)
+    rhs = rhs_factory(dps)
     n = int(t_max / h) + 1
     ts = [mp.mpf(0)] * (n + 1)
     xs = [mp.mpf(0)] * (n + 1)
@@ -120,22 +151,41 @@ def first_return_arb(y0, dps=30, t_max=20.0, h=mp.mpf('0.001'),
     # Scan for the first x = 0 crossing going from + to -.
     x_prev = xs[start_i]
     y_prev = ys[start_i]
-    t_prev = ts[start_i]
     for i in range(start_i + 1, len(xs)):
         x_next = xs[i]
         if x_prev > 0 and x_next < 0:
-            # Crossing bracket in [ts[i-1], ts[i]]; refine crossing time and
-            # the section ordinate by linear interpolation (O(h^2), good enough
-            # to confirm the double-precision fixed points).
-            t0_, t1_ = ts[i - 1], ts[i]
-            x0_, x1_ = x_prev, x_next
-            y0_, y1_ = y_prev, ys[i]
-            frac = (mp.mpf(0) - x0_) / (x1_ - x0_)
-            t_cross = t0_ + frac * (t1_ - t0_)
-            y_cross = y0_ + frac * (y1_ - y0_)
+            # Crossing bracket in [ts[i-1], ts[i]]. Refine the crossing time by
+            # bisection, re-integrating from t=0 to each midpoint so the
+            # crossing time is not limited to the h-grid (linear interpolation
+            # is O(h^2); bisection on the flow is O(h^4) in the state).
+            lo, hi = ts[i - 1], ts[i]
+            for _ in range(60):
+                tm = (lo + hi) / 2
+                _, xm, ym = _integrate_to(y0, dps, h, tm)
+                if xm > 0:
+                    lo = tm
+                else:
+                    hi = tm
+            t_cross = (lo + hi) / 2
+            _, x_cross, y_cross = _integrate_to(y0, dps, h, t_cross)
             return y_cross, t_cross
-        t_prev, x_prev, y_prev = ts[i], x_next, ys[i]
+        x_prev, y_prev = x_next, ys[i]
     return None, None
+
+
+def _integrate_to(y0, dps, h, t_target):
+    """Integrate from (0, y0) to time t_target; return (t, x, y)."""
+    mp.dps = dps
+    y0 = mp.mpf(y0)
+    h = mp.mpf(h)
+    t_target = mp.mpf(t_target)
+    rhs = rhs_factory(dps)
+    t, x, y = mp.mpf(0), mp.mpf(0), y0
+    while t < t_target:
+        h_step = min(h, t_target - t)
+        x, y = rk4_step(rhs, t, (x, y), h_step)
+        t += h_step
+    return t, x, y
 
 
 def displacement_arb(y0, dps=30, **kwargs):
